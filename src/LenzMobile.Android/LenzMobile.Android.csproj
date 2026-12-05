@@ -38,6 +38,7 @@
     <Compile Include="UniversalResetCoordinator.cs" />
     <Compile Include="DeviceTransportAbstractions.cs" />
     <Compile Include="ResetExecutionService.cs" />
+    <Compile Include="ResetAvailabilityService.cs" />
     <Compile Include="DeviceSupportCatalog.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

@@ -56,3 +56,8 @@ The desktop app now exposes USB family classification and a multi-brand coverage
 ## USB fingerprint reports
 
 Capture a privacy-conscious local USB inventory report from the Windows desktop app to help identify unfamiliar Android and feature-phone interfaces. See [USB fingerprint reports](docs/USB_FINGERPRINT_REPORT.md).
+
+
+## Verified reset execution gate
+
+Actual reset adapters are selected only by exact verified model and USB mode, require explicit laptop-side owner confirmation, and must verify the result. See [reset execution gate](docs/RESET_EXECUTION_GATE.md). No generic erase command is sent to unknown devices.

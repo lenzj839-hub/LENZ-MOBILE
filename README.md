@@ -1,31 +1,43 @@
 # LENZ-MOBILE
 
-Cross-platform Android and iPhone diagnostics and authorized recovery software for Windows 10 (32-bit and 64-bit) and Windows 11.
+Windows desktop software focused on owner-authorized Android factory-reset assistance, with Android/iPhone diagnostics and supported recovery workflows.
 
-## Project status
+## Main target
 
-This repository is at its foundation stage. Device operations are not implemented yet. The first milestone establishes a safe Windows-compatible architecture, local offline account security, documentation, and a testable build structure.
+Make factory resetting supported Android phones easier and safer from a Windows computer. The software should detect a connected phone, identify it where possible, check authorization and connection state, guide the owner through the correct supported reset route, and verify the phone reconnects after setup. A reset is not guaranteed on every model.
 
-## Compatibility goals
+## Windows compatibility goals
 
 - Windows 10 x86 (32-bit)
 - Windows 10 x64
 - Windows 11 x64
-- Android diagnostics over ADB
-- iPhone diagnostics through supported Apple device interfaces and required Apple drivers/software
 
-The application must detect host architecture before selecting compatible components and remain lightweight.
+The application must detect host architecture and select compatible components. The 32-bit Windows target is a first-class requirement, not an afterthought.
+
+## Current implementation
+
+- .NET Framework 4.8 security library foundation: PBKDF2-SHA256 password hashing and in-memory sessions.
+- Android ADB provider foundation: connected-device listing, authorization-state detection, basic model/manufacturer inspection, and request to reboot into standard recovery.
+- Factory-reset safety guide: backup warning, Google-account/FRP warning, and manual recovery-menu instructions.
+
+**Important:** The current Android code does not execute the wipe itself. It can request entry to recovery; the owner must confirm “Wipe data/factory reset” on the phone's official recovery screen. No app UI, installer, complete account persistence, automated reset, or verified device test exists yet.
 
 ## Safety boundaries
 
-LENZ-MOBILE is for owner-authorized diagnostics, backups, software repair, and recovery. It will not bypass Factory Reset Protection (FRP), Google account verification, Apple Activation Lock, passcodes, or other anti-theft protections. It must never claim that a reset is guaranteed to succeed. Destructive operations require explicit confirmation and clear data-loss warnings.
+LENZ-MOBILE is for devices the user owns or is explicitly authorized to service. It will not bypass Factory Reset Protection (FRP), Google account verification, Apple Activation Lock, screen locks, or other anti-theft protections. A factory reset erases local user data and may still require the previously synced Google account during setup. Never promise a guaranteed reset.
+
+## Repository structure
+
+- `src/LenzMobile.Security/` — local password hashing and in-memory session foundation.
+- `src/LenzMobile.Android/` — ADB discovery, device inspection, recovery reboot, and reset guidance.
+- `docs/` — architecture, security, factory-reset flow, and delivery roadmap.
 
 ## Planned milestones
 
-1. Windows desktop foundation, architecture detection, local offline authentication, logging, and tests.
-2. Android connection detection and read-only diagnostics using official ADB tooling.
-3. iPhone detection and read-only diagnostics using supported Apple drivers and interfaces.
-4. Owner-authorized backup and recovery workflows with preflight checks and confirmation.
-5. Packaging, signed release process, and compatibility testing on x86 and x64 Windows.
+1. Finish Windows desktop shell, architecture detection, persistent local accounts, and tests.
+2. Complete Android detection and reset preflight for supported models.
+3. Build a guided factory-reset workflow with clear owner confirmation and post-reset verification.
+4. Add supported iPhone diagnostics and manufacturer-supported recovery guidance.
+5. Package and test x86/x64 releases on Windows 10 and Windows 11.
 
-See [Architecture](docs/ARCHITECTURE.md), [Security and authentication](docs/SECURITY.md), and [Roadmap](docs/ROADMAP.md).
+See [Architecture](docs/ARCHITECTURE.md), [Security](docs/SECURITY.md), [Factory-reset workflow](docs/FACTORY_RESET.md), and [Roadmap](docs/ROADMAP.md).

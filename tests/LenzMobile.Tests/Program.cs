@@ -1,0 +1,166 @@
+using System;
+using System.Collections.Generic;
+using LenzMobile.Android;
+
+namespace LenzMobile.Tests
+{
+    internal static class Program
+    {
+        private static int passed;
+        private static int failed;
+
+        private static int Main()
+        {
+            Run("Bontel USB hint is detected but never marked reset-capable", TestBontelDetection);
+            Run("Samsung brand hint is detected", TestSamsungDetection);
+            Run("Unverified reset profile is rejected", TestUnverifiedProfileRejected);
+            Run("Unknown model is not assessed as supported", TestUnknownModelBlocked);
+            Run("Authorization rejects unverified identity", TestAuthorizationRejectsUnverifiedIdentity);
+            Run("Authorization rejects missing owner consent", TestAuthorizationRejectsMissingConsent);
+            Run("Authorization rejects wrong confirmation phrase", TestAuthorizationRejectsWrongPhrase);
+            Run("Registry requires exact model and USB mode", TestRegistryExactMatch);
+            Run("Execution refuses missing model adapter without running commands", TestMissingAdapterBlocked);
+            Run("Execution calls exact registered adapter and verifies result", TestVerifiedAdapterExecution);
+            Run("Execution rejects authorization for a different identity object", TestDifferentIdentityBlocked);
+
+            Console.WriteLine();
+            Console.WriteLine("RESULT: " + passed + " passed; " + failed + " failed.");
+            return failed == 0 ? 0 : 1;
+        }
+
+        private static void Run(string name, Action test)
+        {
+            try { test(); passed++; Console.WriteLine("PASS  " + name); }
+            catch (Exception ex) { failed++; Console.WriteLine("FAIL  " + name + " :: " + ex.Message); }
+        }
+
+        private static void Assert(bool condition, string message)
+        {
+            if (!condition) throw new Exception(message);
+        }
+
+        private static void ExpectInvalid(Action action)
+        {
+            bool threw = false;
+            try { action(); } catch (InvalidOperationException) { threw = true; }
+            Assert(threw, "Expected InvalidOperationException.");
+        }
+
+        private static DeviceIdentity Identity(string model = "SM-A125F", string mode = "ADB")
+        {
+            return new DeviceIdentity { Manufacturer = "Samsung", Model = model, Platform = PhonePlatform.Android,
+                UsbMode = mode, HardwareId = "USB\\VID_04E8", IsIdentityVerified = true };
+        }
+
+        private static ResetExecutionAuthorization Authorization(DeviceIdentity identity)
+        {
+            return ResetExecutionAuthorization.Create(identity, true, true, true, "ERASE THIS DEVICE");
+        }
+
+        private static void TestBontelDetection()
+        {
+            var result = UsbDeviceClassifier.Classify("Bontel Feature Phone USB Modem", "USB\\VID_1234");
+            Assert(result.Family == UsbDeviceFamily.BontelFeaturePhone, "Bontel family was not detected.");
+            Assert(!result.IsResetCapable, "A brand hint must never enable reset.");
+        }
+
+        private static void TestSamsungDetection()
+        {
+            var result = UsbDeviceClassifier.Classify("Samsung Android USB Device", "USB\\VID_04E8");
+            Assert(result.Family == UsbDeviceFamily.AndroidVendorDevice, "Samsung brand hint was not detected.");
+            Assert(!result.IsResetCapable, "Brand detection is not reset proof.");
+        }
+
+        private static void TestUnverifiedProfileRejected()
+        {
+            var registry = new DeviceCapabilityProfileRegistry(new[] {
+                new DeviceCapabilityProfile { Manufacturer="Samsung", Model="SM-A125F", IsVerified=false,
+                    ApprovedResetMethod="test", ManufacturerDocumentation="https://example.com", LaptopOnlyResetSupported=true }
+            });
+            Assert(registry.FindExact("Samsung", "SM-A125F") == null, "Unverified profile entered the registry.");
+        }
+
+        private static void TestUnknownModelBlocked()
+        {
+            var coordinator = new UniversalResetCoordinator(new DeviceCapabilityProfileRegistry(null));
+            var assessment = coordinator.Assess(new ResetRequest { Manufacturer="Bontel", Model="Unknown-Model",
+                Platform=PhonePlatform.FeaturePhone, UsbMode="COM", DeviceIsAuthorized=true,
+                OwnerAuthorizationConfirmed=true, DataLossAccepted=true });
+            Assert(assessment.Status == ResetSupportStatus.NoVerifiedProcedure, "Unknown model was not blocked.");
+            Assert(!assessment.CanStartLaptopWorkflow, "Unknown model incorrectly passed preflight.");
+        }
+
+        private static void TestAuthorizationRejectsUnverifiedIdentity()
+        {
+            var identity = Identity(); identity.IsIdentityVerified = false;
+            ExpectInvalid(() => ResetExecutionAuthorization.Create(identity, true, true, true, "ERASE THIS DEVICE"));
+        }
+
+        private static void TestAuthorizationRejectsMissingConsent()
+        {
+            ExpectInvalid(() => ResetExecutionAuthorization.Create(Identity(), false, true, true, "ERASE THIS DEVICE"));
+        }
+
+        private static void TestAuthorizationRejectsWrongPhrase()
+        {
+            ExpectInvalid(() => ResetExecutionAuthorization.Create(Identity(), true, true, true, "erase"));
+        }
+
+        private static FakeProcedure Procedure(string mode = "ADB")
+        {
+            return new FakeProcedure { Manufacturer="Samsung", Model="SM-A125F", ProcedureId="TEST-ONLY-NON-DESTRUCTIVE",
+                DocumentationUri="https://example.com/test", ValidationRecord="Automated mock adapter; no physical device commands.",
+                RequiredUsbMode=mode, SupportsLaptopOnly=true };
+        }
+
+        private static void TestRegistryExactMatch()
+        {
+            var registry = new VerifiedResetProcedureRegistry(new[] { Procedure() });
+            Assert(registry.Find(Identity()) != null, "Exact model/mode should match.");
+            Assert(registry.Find(Identity("SM-A127F")) == null, "Different model must not match.");
+            Assert(registry.Find(Identity("SM-A125F", "MTP")) == null, "Different USB mode must not match.");
+        }
+
+        private static void TestMissingAdapterBlocked()
+        {
+            var procedure = Procedure();
+            var service = new ResetExecutionService(new VerifiedResetProcedureRegistry(null));
+            ExpectInvalid(() => service.Execute(Identity(), Authorization(Identity())));
+            Assert(!procedure.Executed, "No procedure should have executed.");
+        }
+
+        private static void TestVerifiedAdapterExecution()
+        {
+            var identity = Identity();
+            var procedure = Procedure();
+            var service = new ResetExecutionService(new VerifiedResetProcedureRegistry(new[] { procedure }));
+            var result = service.Execute(identity, Authorization(identity));
+            Assert(result.Started, "Adapter did not start.");
+            Assert(result.Verified, "Adapter verification did not pass.");
+            Assert(procedure.Executed && procedure.VerifyCalled, "Adapter execution/verification calls were not recorded.");
+        }
+
+        private static void TestDifferentIdentityBlocked()
+        {
+            var identity = Identity();
+            var otherIdentity = Identity();
+            var service = new ResetExecutionService(new VerifiedResetProcedureRegistry(new[] { Procedure() }));
+            ExpectInvalid(() => service.Execute(identity, Authorization(otherIdentity)));
+        }
+
+        private sealed class FakeProcedure : IVerifiedResetProcedure
+        {
+            public string Manufacturer { get; set; }
+            public string Model { get; set; }
+            public string ProcedureId { get; set; }
+            public string DocumentationUri { get; set; }
+            public string ValidationRecord { get; set; }
+            public string RequiredUsbMode { get; set; }
+            public bool SupportsLaptopOnly { get; set; }
+            public bool Executed { get; private set; }
+            public bool VerifyCalled { get; private set; }
+            public void Execute(ResetExecutionAuthorization authorization) { Executed = true; }
+            public bool Verify(ResetExecutionAuthorization authorization) { VerifyCalled = true; return true; }
+        }
+    }
+}

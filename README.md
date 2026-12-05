@@ -51,3 +51,8 @@ LENZ-MOBILE is for devices the user owns or is explicitly authorized to service.
 ## Universal device architecture
 
 The desktop app now exposes USB family classification and a multi-brand coverage roadmap. The core includes modular non-destructive transport contracts, exact-model reset adapter contracts, and a laptop-side authorization gate. See [Universal device architecture](docs/UNIVERSAL_DEVICE_ARCHITECTURE.md). Brand coverage is a development roadmap; a reset adapter is enabled only after exact-model documentation and hardware validation.
+
+
+## USB fingerprint reports
+
+Capture a privacy-conscious local USB inventory report from the Windows desktop app to help identify unfamiliar Android and feature-phone interfaces. See [USB fingerprint reports](docs/USB_FINGERPRINT_REPORT.md).

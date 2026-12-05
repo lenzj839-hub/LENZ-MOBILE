@@ -21,6 +21,7 @@ namespace LenzMobile.Desktop
         private readonly Button scanButton = new Button();
         private readonly Button identifyButton = new Button();
         private readonly Button safetyButton = new Button();
+        private readonly Button availabilityButton = new Button();
         private readonly Button resetButton = new Button();
         private readonly Button recoveryButton = new Button();
         private readonly Button fastbootWipeButton = new Button();
@@ -211,9 +212,9 @@ namespace LenzMobile.Desktop
             actionSection = CreateSection("⚡  ACTION CENTRE", out actionBody);
             actionSection.Dock = DockStyle.Fill;
             actionSection.Margin = new Padding(7, 0, 0, 0);
-            var actions = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 6, Padding = new Padding(12, 5, 12, 8), BackColor = panelColor };
+            var actions = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 7, Padding = new Padding(12, 5, 12, 8), BackColor = panelColor };
             actions.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-            for (int i = 0; i < 6; i++) actions.RowStyles.Add(new RowStyle(SizeType.Percent, 16.6667F));
+            for (int i = 0; i < 7; i++) actions.RowStyles.Add(new RowStyle(SizeType.Percent, 14.2857F));
             scanButton.Text = "1   SCAN ADB DEVICES";
             scanButton.Click += async (s, e) => await ScanDevices();
             AddAction(actions, scanButton, cyan, 0);
@@ -227,14 +228,18 @@ namespace LenzMobile.Desktop
             safetyButton.Text = "3   RUN SAFETY CHECKS";
             safetyButton.Click += (s, e) => RunSafetyChecks();
             AddAction(actions, safetyButton, green, 3);
-            resetButton.Text = "4   START GUIDED FACTORY RESET";
+            availabilityButton.Text = "4   CHECK FACTORY RESET AVAILABILITY";
+            availabilityButton.Enabled = false;
+            availabilityButton.Click += (s, e) => CheckResetAvailability();
+            AddAction(actions, availabilityButton, Color.FromArgb(0, 116, 132), 4);
+            resetButton.Text = "5   START GUIDED FACTORY RESET";
             resetButton.Enabled = false;
             resetButton.Click += async (s, e) => await StartGuidedReset();
-            AddAction(actions, resetButton, red, 4);
-            tips.SetToolTip(resetButton, "For an unauthorized/locked phone, shows the safe forgotten-password route. ADB recovery reboot is only available when this PC was authorized earlier.");
-            fastbootWipeButton.Text = "5   WIPE VIA UNLOCKED FASTBOOT";
+            AddAction(actions, resetButton, red, 5);
+            tips.SetToolTip(resetButton, "Only starts a documented route available for the current connection. Owner must complete and confirm recovery wipe on the phone.");
+            fastbootWipeButton.Text = "6   WIPE VIA UNLOCKED FASTBOOT";
             fastbootWipeButton.Click += async (s, e) => await StartFastbootWipe();
-            AddAction(actions, fastbootWipeButton, Color.FromArgb(170, 62, 45), 5);
+            AddAction(actions, fastbootWipeButton, Color.FromArgb(170, 62, 45), 6);
             tips.SetToolTip(fastbootWipeButton, "Destructive: only proceeds when fastboot positively reports the bootloader is already unlocked and the owner confirms.");
             actionBody.Controls.Add(actions);
             row.Controls.Add(actionSection, 1, 0);
@@ -497,6 +502,31 @@ namespace LenzMobile.Desktop
             finally { UpdateSelection(); }
         }
 
+        private void CheckResetAvailability()
+        {
+            if (devices.SelectedIndex < 0 || devices.SelectedIndex >= detected.Count)
+            {
+                SetStatus("Select a detected device before checking reset availability.");
+                return;
+            }
+
+            var device = detected[devices.SelectedIndex];
+            var assessment = new ResetAvailabilityService().Check(device);
+            string report = "DEVICE: " + assessment.Manufacturer + " " + assessment.Model +
+                "\r\nCONNECTION: " + assessment.ConnectionState +
+                "\r\n\r\nAVAILABILITY: " + assessment.Availability.ToString().ToUpperInvariant() +
+                "\r\n\r\n" + assessment.Summary +
+                "\r\n\r\nNEXT STEP: " + assessment.NextStep +
+                "\r\n\r\nLAPTOP PERFORMS WIPE: NO";
+            AppendLog("RESET AVAILABILITY: " + assessment.Availability + " | " +
+                assessment.Manufacturer + " " + assessment.Model + " | Laptop wipe: no.");
+            AppendLog(assessment.Summary);
+            SetStatus("Reset availability checked: " + assessment.Availability + ".");
+            MessageBox.Show(this, report, "LENZ-MOBILE — Factory Reset Availability", MessageBoxButtons.OK,
+                assessment.Availability == FactoryResetAvailability.OwnerMustCompleteOnPhone
+                    ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+        }
+
         private void RunSafetyChecks()
         {
             if (devices.SelectedIndex < 0 || devices.SelectedIndex >= detected.Count)
@@ -612,6 +642,7 @@ namespace LenzMobile.Desktop
             recoveryButton.Enabled = authorized;
             identifyButton.Enabled = authorized && File.Exists(adbPath.Text);
             resetButton.Enabled = selected && File.Exists(adbPath.Text);
+            availabilityButton.Enabled = selected;
             if (selected)
             {
                 var d = detected[devices.SelectedIndex];

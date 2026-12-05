@@ -18,6 +18,8 @@ namespace LenzMobile.Desktop
         private readonly Button scanButton = new Button();
         private readonly Button recoveryButton = new Button();
         private IList<AndroidDevice> detected = new List<AndroidDevice>();
+        private IList<UsbInterface> lastUsbInventory = new List<UsbInterface>();
+        private readonly Button exportReportButton = new Button();
 
         public MainForm()
         {
@@ -54,6 +56,11 @@ namespace LenzMobile.Desktop
             var coverageButton = MakeButton("Brand coverage", 610, 172, 190, 38);
             coverageButton.Click += (sender, args) => ShowBrandCoverage();
             Controls.Add(coverageButton);
+            exportReportButton.Text = "Export USB fingerprint report";
+            exportReportButton.SetBounds(610, 215, 230, 32);
+            exportReportButton.Enabled = false;
+            exportReportButton.Click += (sender, args) => ExportUsbReport();
+            Controls.Add(exportReportButton);
 
             var deviceLabel = new Label { Text = "Detected Android devices", AutoSize = true, Location = new Point(28, 230) };
             devices.SetBounds(28, 254, 380, 230);
@@ -178,6 +185,8 @@ namespace LenzMobile.Desktop
             {
                 var scanner = new UsbDeviceScanner();
                 var usbDevices = await Task.Run(() => scanner.ListUsbInterfaces());
+                lastUsbInventory = usbDevices;
+                exportReportButton.Enabled = usbDevices.Count > 0;
                 AppendLog("Windows reports " + usbDevices.Count + " USB Plug-and-Play interface(s).");
                 foreach (var item in usbDevices)
                 {

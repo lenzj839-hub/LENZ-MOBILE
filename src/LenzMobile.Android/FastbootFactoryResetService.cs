@@ -8,6 +8,15 @@ namespace LenzMobile.Android
 {
     public sealed class FastbootResetPreflight
     {
+        public FastbootResetPreflight() { }
+
+        public FastbootResetPreflight(string serial, string product, bool bootloaderUnlocked)
+        {
+            Serial = serial;
+            Product = product;
+            BootloaderUnlocked = bootloaderUnlocked;
+        }
+
         public string Serial { get; internal set; }
         public string Product { get; internal set; }
         public bool BootloaderUnlocked { get; internal set; }

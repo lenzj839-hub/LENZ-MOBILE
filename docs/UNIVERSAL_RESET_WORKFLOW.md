@@ -25,3 +25,12 @@ LENZ-MOBILE is designed as one Windows application with multiple verified device
 UniversalResetCoordinator is the common decision layer. It checks exact identity, registered verified profiles, USB mode, device authorization, owner authorization, and data-loss acknowledgement. It does not execute reset commands. The verified profile registry is intentionally empty until a model-specific procedure has been documented and tested on real hardware.
 
 A device may therefore be detected but not reset by LENZ-MOBILE. This is an intentional safety result, not a detection failure.
+
+## Factory-reset availability check
+
+The desktop Action Centre includes **Check Factory Reset Availability** for a selected ADB-visible device. It reports the exact identity available to ADB and distinguishes:
+- More identification required: manufacturer/model is incomplete.
+- Owner must complete on phone: ADB is already authorized, so the app can request standard recovery reboot; the owner must perform and confirm the wipe in recovery.
+- No verified laptop route: the device is visible but this computer is not ADB-authorized. No laptop reset command is offered.
+
+This check does not claim that the laptop itself can erase the phone. The current build's verified model-specific laptop adapter registry remains empty. The unlocked-Fastboot path is a separate, narrowly gated route and must be assessed independently.

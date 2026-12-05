@@ -12,6 +12,7 @@
 
 - [x] Add ADB command runner with process timeout.
 - [x] List connected ADB devices and distinguish authorized/unauthorized/offline states.
+- [x] Enrich every authorized Android ADB device with standard manufacturer/model/product properties without brand-specific code.
 - [x] Read basic model, manufacturer, and product properties for authorized devices.
 - [x] Request reboot into standard Android recovery.
 - [x] Document safe manual factory-reset confirmation and FRP warning.
@@ -25,10 +26,11 @@
 
 - [ ] Integrate preflight checklist into the desktop UI with clear blockers.
 - [ ] Re-check selected device identity immediately before any supported action.
-- [ ] Add manufacturer/model-specific supported recovery guidance for Android phones.
-- [ ] Verify official laptop-driven reset support for individual Bontel, Nokia/HMD, itel, Tecno, and other keypad-phone models.
+- [ ] Build a manufacturer-neutral Android recovery workflow with exact-model capability checks and model-specific owner instructions.
+- [ ] Expand Android identity coverage across Samsung, Google Pixel, Xiaomi/Redmi, Oppo, Vivo, Huawei, Motorola, Tecno, itel, Infinix, Nokia/HMD, Transsion brands, and other ADB-compatible manufacturers.
+- [ ] Research and validate individual keypad/feature-phone models across Bontel, Nokia/HMD, itel, Tecno, and other manufacturers; support each documented USB/serial service interface without assuming brand-wide compatibility.
 - [ ] Add only manufacturer-approved feature-phone service profiles, validated on real hardware.
-- [ ] Add supported recovery workflow for each verified model; require explicit owner confirmation.
+- [ ] Add a supported recovery/service workflow for each exact verified model and USB mode; require explicit owner confirmation.
 - [ ] Detect reconnection and verify observable post-reset state.
 - [ ] Report success only when verified; otherwise show inconclusive/failure.
 

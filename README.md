@@ -16,6 +16,8 @@ The application must detect host architecture and select compatible components. 
 
 ## Current implementation
 
+- Initial Windows Forms desktop shell targeting .NET Framework 4.8 x86, with ADB path selection, USB device scanning, device-state display, and a laptop-confirmed recovery reboot request for already-authorized ADB devices. See [Desktop app build notes](docs/DESKTOP_APP.md).
+
 - .NET Framework 4.8 security library foundation: PBKDF2-SHA256 password hashing and in-memory sessions.
 - Android ADB provider foundation: connected-device listing, authorization-state detection, basic model/manufacturer inspection, and request to reboot into standard recovery.
 - Factory-reset safety guide: backup warning, Google-account/FRP warning, and manual recovery-menu instructions.

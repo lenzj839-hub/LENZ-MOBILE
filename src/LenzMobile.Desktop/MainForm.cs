@@ -221,11 +221,11 @@ namespace LenzMobile.Desktop
             safetyButton.Text = "3   RUN SAFETY CHECKS";
             safetyButton.Click += (s, e) => RunSafetyChecks();
             AddAction(actions, safetyButton, green, 3);
-            resetButton.Text = "4   FACTORY RESET — NOT ENABLED";
+            resetButton.Text = "4   START GUIDED FACTORY RESET";
             resetButton.Enabled = false;
-            resetButton.Click += (s, e) => MessageBox.Show(this, "No exact-model reset procedure has been validated for the selected device. No data has been erased.", "Factory reset unavailable", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            resetButton.Click += async (s, e) => await StartGuidedReset();
             AddAction(actions, resetButton, red, 4);
-            tips.SetToolTip(resetButton, "Disabled until an exact model and USB-mode reset procedure has passed validation.");
+            tips.SetToolTip(resetButton, "For an already-authorized ADB device: owner checks, recovery reboot, then owner confirms the wipe on the phone.");
             actionBody.Controls.Add(actions);
             row.Controls.Add(actionSection, 1, 0);
             return row;
@@ -446,6 +446,60 @@ namespace LenzMobile.Desktop
             SetStatus(authorized && modelKnown ? "Partial preflight passed. No verified reset adapter is available." : "Preflight incomplete. Check authorization and model identification.");
         }
 
+        private async Task StartGuidedReset()
+        {
+            if (devices.SelectedIndex < 0 || devices.SelectedIndex >= detected.Count || !File.Exists(adbPath.Text))
+            {
+                SetStatus("Select an already-authorized ADB device and a valid adb.exe first.");
+                return;
+            }
+
+            var selected = detected[devices.SelectedIndex];
+            if (!selected.IsAuthorized)
+            {
+                SetStatus("This guided laptop workflow requires an already-authorized ADB device.");
+                return;
+            }
+
+            resetButton.Enabled = false;
+            try
+            {
+                SetStatus("Rechecking selected phone identity...");
+                var service = new AndroidDeviceService(new AdbCommandRunner(adbPath.Text));
+                var current = await Task.Run(() => service.InspectAuthorizedDevice(selected.Serial));
+                if (!string.Equals(current.Serial, selected.Serial, StringComparison.Ordinal))
+                    throw new InvalidOperationException("The connected device changed during the identity check. No action was taken.");
+
+                using (var confirmation = new GuidedResetDialog(current.Manufacturer, current.Model, current.Serial))
+                {
+                    if (confirmation.ShowDialog(this) != DialogResult.OK)
+                    {
+                        AppendLog("Guided reset cancelled by owner. No device command was sent.");
+                        SetStatus("Reset cancelled. No data was erased.");
+                        return;
+                    }
+                }
+
+                // Recheck authorization immediately before requesting recovery.
+                await Task.Run(() => service.RebootToRecovery(current.Serial));
+                AppendLog("Owner checks completed. Standard Android recovery reboot requested for " + current.Manufacturer + " " + current.Model + ".");
+                AppendLog("No wipe command was sent by LENZ-MOBILE. Owner must confirm the wipe in official recovery.");
+                var guide = new FactoryResetGuide();
+                MessageBox.Show(this, guide.GetRecoveryInstructions(current), "Continue on the phone — final wipe is owner-confirmed", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                SetStatus("Recovery requested. Complete the wipe on the phone's official recovery screen, then reconnect after setup.");
+            }
+            catch (Exception ex)
+            {
+                SetStatus("Guided reset could not continue: " + ex.Message);
+                AppendLog("Guided reset stopped safely: " + ex.Message);
+                MessageBox.Show(this, ex.Message + "\r\n\r\nNo successful reset is being reported.", "Reset workflow stopped", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            finally
+            {
+                UpdateSelection();
+            }
+        }
+
         private async Task RequestRecovery()
         {
             if (devices.SelectedIndex < 0 || devices.SelectedIndex >= detected.Count) return;
@@ -470,6 +524,7 @@ namespace LenzMobile.Desktop
             bool authorized = selected && detected[devices.SelectedIndex].IsAuthorized;
             recoveryButton.Enabled = authorized;
             identifyButton.Enabled = authorized && File.Exists(adbPath.Text);
+            resetButton.Enabled = authorized && File.Exists(adbPath.Text);
             if (selected)
             {
                 var d = detected[devices.SelectedIndex];

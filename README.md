@@ -20,6 +20,7 @@ The application must detect host architecture and select compatible components. 
 
 - .NET Framework 4.8 security library foundation: PBKDF2-SHA256 password hashing and in-memory sessions.
 - USB inventory and conservative family hints for Android, possible feature-phone/modem, Nokia/HMD, MediaTek, Qualcomm, Apple, serial, and unknown interfaces. These hints do not prove reset capability.
+- Exact-match verified device capability registry; unknown or unverified smartphone/keypad models are not treated as reset-supported.
 - Android ADB provider foundation: connected-device listing, authorization-state detection, basic model/manufacturer inspection, and request to reboot into standard recovery.
 - Factory-reset safety guide: backup warning, Google-account/FRP warning, and manual recovery-menu instructions.
 

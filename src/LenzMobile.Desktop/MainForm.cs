@@ -51,6 +51,9 @@ namespace LenzMobile.Desktop
             var fastbootButton = MakeButton("Scan Fastboot", 425, 172, 170, 38);
             fastbootButton.Click += async (s, e) => await ScanFastboot();
             Controls.Add(adbLabel); Controls.Add(adbPath); Controls.Add(browse); Controls.Add(scanButton); Controls.Add(usbButton); Controls.Add(fastbootButton);
+            var coverageButton = MakeButton("Brand coverage", 610, 172, 190, 38);
+            coverageButton.Click += (sender, args) => ShowBrandCoverage();
+            Controls.Add(coverageButton);
 
             var deviceLabel = new Label { Text = "Detected Android devices", AutoSize = true, Location = new Point(28, 230) };
             devices.SetBounds(28, 254, 380, 230);
@@ -180,6 +183,8 @@ namespace LenzMobile.Desktop
                 {
                     // Log the interface description and status. Device IDs can contain long hardware identifiers.
                     AppendLog(item.ToString());
+                    var classification = UsbDeviceClassifier.Classify(item.Name, item.DeviceId);
+                    AppendLog("LENZ-MOBILE classification: " + classification);
                     if (!string.IsNullOrWhiteSpace(item.DeviceId)) AppendLog("Hardware ID: " + item.DeviceId);
                 }
                 SetStatus("USB inventory complete. This is hardware detection only; it does not prove a phone supports reset.");
@@ -220,6 +225,14 @@ namespace LenzMobile.Desktop
                 AppendLog(ex.ToString());
             }
             finally { UpdateSelection(); }
+        }
+
+        private void ShowBrandCoverage()
+        {
+            AppendLog("=== DEVICE BRAND COVERAGE ROADMAP ===");
+            foreach (var item in DeviceSupportCatalog.GetCoverageRoadmap())
+                AppendLog(item.Brand + " | " + item.DeviceCategory + " | " + item.DetectionState);
+            SetStatus("Brand roadmap displayed. Exact-model identification and protocol validation are the next stages.");
         }
 
         private void SetStatus(string message) { status.Text = message; }

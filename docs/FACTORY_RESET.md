@@ -53,3 +53,14 @@ Distinguish recovery reboot requested, device disconnected, device reconnected, 
 - Universal or guessed Fastboot, AT, bootrom, or chipset erase commands.
 - Claims that every phone can be reset from a laptop.
 - Hidden or unattended destructive reset commands.
+
+
+## Unlocked-bootloader fastboot wipe
+
+A separate desktop action is available for devices that are already in Fastboot mode and whose own bootloader reports `unlocked: yes`. The operator must have official Android platform-tools with `fastboot.exe` beside `adb.exe`, and exactly one fastboot device must be connected.
+
+LENZ-MOBILE reads the fastboot serial, product identifier and unlock state, then rechecks them immediately before invoking the standard `fastboot -w` operation. The owner must confirm permission, data loss and type `ERASE THIS DEVICE`. The application never unlocks the bootloader, flashes firmware, or attempts to defeat FRP/account verification.
+
+A successful fastboot command response is **not** proof that every device partition was erased or that setup has completed. OEM implementations differ; some devices do not support this workflow, and a locked bootloader is refused. Verify the phone's reboot and owner-led setup. Do not use this feature on a phone you do not own or lack permission to service.
+
+This feature is Android Fastboot only. It does not apply to Bontel or other feature phones, MediaTek preloader/EDL modes, or ordinary USB modem modes. Those require separate, documented, exact-model procedures and must remain disabled until validated.

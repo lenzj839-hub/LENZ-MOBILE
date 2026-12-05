@@ -1,4 +1,6 @@
 using System;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace LenzMobile.Security
 {
@@ -31,7 +33,10 @@ namespace LenzMobile.Security
 
             lock (sync)
             {
-                sessionId = Guid.NewGuid().ToString("N");
+                byte[] token = new byte[32];
+                using (var random = RandomNumberGenerator.Create())
+                    random.GetBytes(token);
+                sessionId = Convert.ToBase64String(token).TrimEnd('=').Replace('+', '-').Replace('/', '_');
                 expiresUtc = DateTime.UtcNow.Add(lifetime);
                 return sessionId;
             }

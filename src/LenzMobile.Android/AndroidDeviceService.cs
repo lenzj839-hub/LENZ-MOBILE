@@ -52,6 +52,10 @@ namespace LenzMobile.Android
                         string propertyProduct = ReadProperty(device.Serial, "ro.product.name");
                         if (!string.IsNullOrWhiteSpace(propertyModel)) device.Model = propertyModel;
                         if (!string.IsNullOrWhiteSpace(propertyProduct)) device.Product = propertyProduct;
+                        device.AndroidVersion = ReadProperty(device.Serial, "ro.build.version.release");
+                        device.SdkVersion = ReadProperty(device.Serial, "ro.build.version.sdk");
+                        device.BuildFingerprint = ReadProperty(device.Serial, "ro.build.fingerprint");
+                        device.SecurityPatch = ReadProperty(device.Serial, "ro.build.version.security_patch");
                     }
                     catch
                     {
@@ -78,7 +82,11 @@ namespace LenzMobile.Android
                 State = state,
                 Model = ReadProperty(serial, "ro.product.model"),
                 Manufacturer = ReadProperty(serial, "ro.product.manufacturer"),
-                Product = ReadProperty(serial, "ro.product.name")
+                Product = ReadProperty(serial, "ro.product.name"),
+                AndroidVersion = ReadProperty(serial, "ro.build.version.release"),
+                SdkVersion = ReadProperty(serial, "ro.build.version.sdk"),
+                BuildFingerprint = ReadProperty(serial, "ro.build.fingerprint"),
+                SecurityPatch = ReadProperty(serial, "ro.build.version.security_patch")
             };
         }
 

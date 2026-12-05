@@ -32,6 +32,7 @@
     <Compile Include="UsbDeviceScanner.cs" />
     <Compile Include="UsbFingerprintReport.cs" />
     <Compile Include="FastbootDeviceService.cs" />
+    <Compile Include="FastbootFactoryResetService.cs" />
     <Compile Include="UsbDeviceClassifier.cs" />
     <Compile Include="DeviceCapabilityProfileRegistry.cs" />
     <Compile Include="UniversalResetCoordinator.cs" />

@@ -5,54 +5,51 @@ Factory reset is the primary product objective of LENZ-MOBILE.
 ## Intended user journey
 
 1. User connects a phone by USB.
-2. LENZ-MOBILE runs ADB device discovery and displays the connection state.
-3. User selects a device and approves USB debugging on the phone, if required by the supported workflow.
-4. The app reads basic device identity properties and checks that the selected serial is still connected and authorized.
-5. The app explains data loss, backup requirements, power requirements, and Google Factory Reset Protection (FRP).
-6. After explicit owner confirmation, the app can request a reboot into the device's standard recovery environment.
-7. The owner confirms the factory reset using the phone's own recovery interface.
-8. The phone reboots. LENZ-MOBILE can later detect reconnection and report the observed state; it must not claim success merely because a reboot command returned.
+2. LENZ-MOBILE inventories Windows USB interfaces and scans ADB/Fastboot separately.
+3. The app identifies the connection state and exact model where possible.
+4. The owner completes the safety preflight: authorization, correct model, backup or accepted data loss, prior Google-account readiness, power, stable USB, and verified model-specific procedure.
+5. The app re-checks the selected device before any supported action.
+6. For an already-authorized ADB device, the app may request entry to standard recovery after confirmation.
+7. The owner confirms the wipe in the device's official recovery interface in the current implementation.
+8. The app observes reconnection and reports only what can be verified.
 
 ## Current code
 
-The `LenzMobile.Android` library currently provides:
+The LenzMobile.Android library provides:
+- AdbCommandRunner: executes a selected ADB binary without invoking cmd.exe or PowerShell and applies a timeout.
+- AndroidDeviceService: lists ADB states, inspects authorized device properties, and requests a standard recovery reboot.
+- FastbootDeviceService: performs non-destructive Fastboot discovery only.
+- UsbDeviceScanner and UsbDeviceClassifier: inventory Windows USB interfaces and provide conservative family hints, including Bontel.
+- DeviceCapabilityProfileRegistry: returns support only for exact, verified model profiles.
+- ResetPreflightChecklist: evaluates safety blockers before a reset workflow is considered ready.
+- FactoryResetGuide: supplies owner-facing recovery instructions and explains that no wipe was performed by the app.
 
-- `AdbCommandRunner`: runs a selected ADB executable without invoking cmd.exe or PowerShell and applies a process timeout.
-- `AndroidDeviceService.ListDevices()`: lists ADB device serials and states such as device, unauthorized, and offline.
-- `AndroidDeviceService.InspectAuthorizedDevice(serial)`: reads model, manufacturer, and product properties from an authorized device.
-- `AndroidDeviceService.RebootToRecovery(serial)`: asks the selected authorized device to enter standard recovery. This does not erase data.
-- `FactoryResetGuide.GetRecoveryInstructions(device)`: returns a checklist and explains that the actual wipe must be confirmed on the phone.
+See RESET_TROUBLESHOOTING.md for cable, driver, USB state, Android, Bontel, feature-phone, and post-reset guidance.
 
-## Why the wipe is confirmed on-device
+## Why the wipe is not automated universally
 
-Android recovery interfaces and reset mechanisms vary by manufacturer, model, bootloader state, Android release, and security configuration. ADB shell access is not a universal or reliable factory-reset API. LENZ-MOBILE must not pretend one command works on every Android phone. The current safe implementation uses the supported recovery route and leaves the destructive confirmation to the owner on the device.
+Android recovery and service methods vary by manufacturer, exact model, firmware, bootloader state, and security configuration. ADB authorization does not create a universal factory-reset API. Feature phones may expose no USB service interface at all. LENZ-MOBILE must never infer a destructive method from a brand name or chipset ID.
 
-## Required checks before a reset
+## Required safety checks
 
-- User owns the phone or has explicit authorization.
-- Correct device is selected; show model and a partially masked serial.
-- User has backed up important data or explicitly accepts data loss.
-- User knows the Google account previously synced to the device; FRP may require it after reset.
-- Battery/power and USB connection are adequate.
-- Recovery route is supported for the detected device.
-- Final confirmation is explicit and separate from device selection.
+- Ownership or explicit authorization.
+- Exact device and model confirmation.
+- Backup completed or permanent data loss explicitly accepted.
+- Previous Google account known where FRP applies.
+- Adequate battery and stable power.
+- Known-good USB data cable and reliable connection.
+- Exact-model procedure verified against manufacturer documentation and hardware testing.
+- Explicit confirmation separate from device selection.
 
 ## Post-reset verification
 
-A reset is only reported as complete after observable evidence supports it. Distinguish these states:
-
-- Recovery reboot requested.
-- Device disappeared from ADB during reboot.
-- Device reconnected.
-- Device is in Android setup / initial provisioning, if reliably detectable.
-- Verification unavailable or inconclusive.
-
-Never infer that user data was erased solely from an ADB reboot response.
+Distinguish recovery reboot requested, device disconnected, device reconnected, setup state observed, and verification unavailable. A reboot response or USB disconnect alone is not proof that user data was erased.
 
 ## Not supported
 
 - FRP or Google account verification bypass.
 - Apple Activation Lock or passcode bypass.
 - Unauthorized access to a device.
-- Claims that every model can be reset remotely or without its owner.
+- Universal or guessed Fastboot, AT, bootrom, or chipset erase commands.
+- Claims that every phone can be reset from a laptop.
 - Hidden or unattended destructive reset commands.

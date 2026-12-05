@@ -14,6 +14,7 @@ namespace LenzMobile.Android
         QualcommEmergencyDownload,
         BontelFeaturePhone,
         NokiaOrHmd,
+        AndroidVendorDevice,
         FeaturePhoneOrModem,
         AppleMobile,
         UsbSerial,
@@ -67,6 +68,8 @@ namespace LenzMobile.Android
 
             if (ContainsAny(value, "nokia", "hmd global", "vid_0421"))
                 return Result(UsbDeviceFamily.NokiaOrHmd, "Possible Nokia/HMD USB device. Exact model and supported service method are not yet established.", false);
+            if (ContainsAny(value, "samsung", "tecno", "itel", "infinix", "xiaomi", "redmi", "oppo", "vivo", "huawei", "pixel", "motorola", "safaricom neon"))
+                return Result(UsbDeviceFamily.AndroidVendorDevice, "Recognized Android brand hint. Confirm the exact model and USB protocol before selecting a reset workflow.", false);
 
             if (ContainsAny(value, "usb modem", "modem", "at interface", "serial port", "com port"))
                 return Result(UsbDeviceFamily.FeaturePhoneOrModem, "Possible feature-phone modem or serial interface. Manufacturer-specific support is required.", false);

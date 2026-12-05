@@ -219,9 +219,8 @@ namespace LenzMobile.Tests
 
         private static void TestFastbootReadyDoesNotClaimCompletion()
         {
-            var ready = new ResetAvailabilityService().CheckFastboot(new FastbootResetPreflight {
-                Serial = "FB-123", Product = "device-product", BootloaderUnlocked = true
-            });
+            var ready = new ResetAvailabilityService().CheckFastboot(
+                new FastbootResetPreflight("FB-123", "device-product", true));
             Assert(ready.Summary.Contains("already-unlocked"), "Readiness must describe the unlocked bootloader requirement.");
             Assert(ready.NextStep.Contains("not proof"), "Readiness must not claim that a reset has completed.");
         }

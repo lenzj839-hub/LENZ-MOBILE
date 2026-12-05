@@ -1,0 +1,28 @@
+name: Windows x86 build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Build .NET Framework 4.8 x86 solution
+        run: msbuild LENZ-MOBILE.sln /m /p:Configuration=Release /p:Platform=x86 /verbosity:minimal
+
+      - name: Upload desktop build
+        uses: actions/upload-artifact@v4
+        with:
+          name: LENZ-MOBILE-windows-x86
+          path: src/LenzMobile.Desktop/bin/Release/
+          if-no-files-found: error

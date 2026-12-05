@@ -501,7 +501,19 @@ namespace LenzMobile.Desktop
                 AppendLog("No wipe command was sent by LENZ-MOBILE. Owner must confirm the wipe in official recovery.");
                 var guide = new FactoryResetGuide();
                 MessageBox.Show(this, guide.GetRecoveryInstructions(current), "Continue on the phone — final wipe is owner-confirmed", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                SetStatus("Recovery requested. Complete the wipe on the phone's official recovery screen, then reconnect after setup.");
+                var completion = MessageBox.Show(this,
+                    "Have you personally completed 'Wipe data/factory reset' in the phone's official recovery menu and selected 'Reboot system now'?\r\n\r\nChoose No if the wipe is still pending. LENZ-MOBILE cannot independently prove that recovery erased the data.",
+                    "Owner completion check", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+                if (completion == DialogResult.Yes)
+                {
+                    AppendLog("OWNER-REPORTED: owner states the recovery wipe was completed and the phone was told to reboot. This is not independent technical verification.");
+                    SetStatus("Owner reported wipe completion. Reconnect after startup; LENZ-MOBILE has not independently verified erasure.");
+                }
+                else
+                {
+                    AppendLog("RESET PENDING: owner has not confirmed completion of the on-device recovery wipe.");
+                    SetStatus("Reset remains pending on the phone. No successful reset is being reported.");
+                }
             }
             catch (Exception ex)
             {

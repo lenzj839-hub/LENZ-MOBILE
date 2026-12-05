@@ -22,6 +22,7 @@ namespace LenzMobile.Tests
             Run("Execution refuses missing model adapter without running commands", TestMissingAdapterBlocked);
             Run("Execution calls exact registered adapter and verifies result", TestVerifiedAdapterExecution);
             Run("Execution rejects authorization for a different identity object", TestDifferentIdentityBlocked);
+            Run("Recovery guide clearly states no wipe was sent", TestRecoveryGuideDoesNotClaimWipe);
 
             Console.WriteLine();
             Console.WriteLine("RESULT: " + passed + " passed; " + failed + " failed.");
@@ -138,6 +139,20 @@ namespace LenzMobile.Tests
             Assert(result.Started, "Adapter did not start.");
             Assert(result.Verified, "Adapter verification did not pass.");
             Assert(procedure.Executed && procedure.VerifyCalled, "Adapter execution/verification calls were not recorded.");
+        }
+
+
+        private static void TestRecoveryGuideDoesNotClaimWipe()
+        {
+            var device = new AndroidDevice { Serial = "TEST-DEVICE", State = "device", Manufacturer = "Samsung",
+                Model = "SM-A125F", AndroidVersion = "12", SdkVersion = "31" };
+            string guide = new FactoryResetGuide().GetRecoveryInstructions(device);
+            Assert(guide.Contains("It did NOT erase data"), "Guide must explicitly state that no data was erased by the app.");
+            Assert(guide.Contains("owner performs and confirms"), "Guide must require owner confirmation on the phone.");
+            bool rejected = false;
+            try { new FactoryResetGuide().GetRecoveryInstructions(new AndroidDevice { State = "unauthorized" }); }
+            catch (InvalidOperationException) { rejected = true; }
+            Assert(rejected, "Guide must reject an unauthorized device.");
         }
 
         private static void TestDifferentIdentityBlocked()

@@ -14,12 +14,14 @@
   <ItemGroup>
     <Reference Include="System" />
     <Reference Include="System.Core" />
+    <Reference Include="System.Management" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="AdbCommandRunner.cs" />
     <Compile Include="AndroidDevice.cs" />
     <Compile Include="AndroidDeviceService.cs" />
     <Compile Include="FactoryResetGuide.cs" />
+    <Compile Include="UsbDeviceScanner.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

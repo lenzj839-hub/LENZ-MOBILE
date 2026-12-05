@@ -6,6 +6,8 @@ Windows desktop software focused on owner-authorized Android factory-reset assis
 
 Make factory resetting supported Android phones easier and safer from a Windows computer. The software should detect a connected phone, identify it where possible, check authorization and connection state, guide the owner through the correct supported reset route, and verify the phone reconnects after setup. A reset is not guaranteed on every model.
 
+The wider device-coverage plan also includes Kenyan keypad/feature phones, including Bontel, Nokia/HMD, itel, and Tecno. Brand recognition is not the same as verified reset support; each exact model needs a documented and tested procedure.
+
 ## Windows compatibility goals
 
 - Windows 10 x86 (32-bit)
@@ -17,9 +19,8 @@ The application must detect host architecture and select compatible components. 
 ## Current implementation
 
 - Initial Windows Forms desktop shell targeting .NET Framework 4.8 x86, with ADB path selection, USB device scanning, device-state display, and a laptop-confirmed recovery reboot request for already-authorized ADB devices. See [Desktop app build notes](docs/DESKTOP_APP.md).
-
 - .NET Framework 4.8 security library foundation: PBKDF2-SHA256 password hashing and in-memory sessions.
-- USB inventory and conservative family hints for Android, possible feature-phone/modem, Nokia/HMD, MediaTek, Qualcomm, Apple, serial, and unknown interfaces. These hints do not prove reset capability.
+- USB inventory and conservative family hints for Android, Bontel feature phones, possible generic feature-phone/modem, Nokia/HMD, MediaTek, Qualcomm, Apple, serial, and unknown interfaces. These hints do not prove reset capability.
 - Exact-match verified device capability registry; unknown or unverified smartphone/keypad models are not treated as reset-supported.
 - Android ADB provider foundation: connected-device listing, authorization-state detection, basic model/manufacturer inspection, and request to reboot into standard recovery.
 - Factory-reset safety guide: backup warning, Google-account/FRP warning, and manual recovery-menu instructions.
@@ -32,7 +33,7 @@ LENZ-MOBILE is for devices the user owns or is explicitly authorized to service.
 
 ## Repository structure
 
-- `src/LenzMobile.Security/` — local password hashing and in-memory session foundation.
+- `src/LenzMobile.Security/` — local password hashing and in-memory sessions.
 - `src/LenzMobile.Android/` — ADB discovery, device inspection, recovery reboot, and reset guidance.
 - `docs/` — architecture, security, factory-reset flow, and delivery roadmap.
 
@@ -45,7 +46,6 @@ LENZ-MOBILE is for devices the user owns or is explicitly authorized to service.
 5. Package and test x86/x64 releases on Windows 10 and Windows 11.
 
 See [Kenyan feature-phone support plan](docs/FEATURE_PHONE_SUPPORT.md), [Architecture](docs/ARCHITECTURE.md), [Security](docs/SECURITY.md), [Factory-reset workflow](docs/FACTORY_RESET.md), and [Roadmap](docs/ROADMAP.md).
-
 
 ## USB connection
 

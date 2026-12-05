@@ -48,7 +48,9 @@ namespace LenzMobile.Desktop
             scanButton.Click += async (s, e) => await ScanDevices();
             var usbButton = MakeButton("Inspect Windows USB", 220, 172, 190, 38);
             usbButton.Click += async (s, e) => await InspectUsbHardware();
-            Controls.Add(adbLabel); Controls.Add(adbPath); Controls.Add(browse); Controls.Add(scanButton); Controls.Add(usbButton);
+            var fastbootButton = MakeButton("Scan Fastboot", 425, 172, 170, 38);
+            fastbootButton.Click += async (s, e) => await ScanFastboot();
+            Controls.Add(adbLabel); Controls.Add(adbPath); Controls.Add(browse); Controls.Add(scanButton); Controls.Add(usbButton); Controls.Add(fastbootButton);
 
             var deviceLabel = new Label { Text = "Detected Android devices", AutoSize = true, Location = new Point(28, 230) };
             devices.SetBounds(28, 254, 380, 230);
@@ -130,6 +132,40 @@ namespace LenzMobile.Desktop
                 AppendLog(ex.ToString());
             }
             finally { scanButton.Enabled = true; }
+        }
+
+        private async Task ScanFastboot()
+        {
+            if (!File.Exists(adbPath.Text))
+            {
+                SetStatus("Select the platform-tools folder by choosing its adb.exe first.");
+                return;
+            }
+
+            string fastbootExe = Path.Combine(Path.GetDirectoryName(adbPath.Text), "fastboot.exe");
+            if (!File.Exists(fastbootExe))
+            {
+                SetStatus("fastboot.exe was not found beside adb.exe. Use the official Android platform-tools package.");
+                return;
+            }
+
+            SetStatus("Checking for phones exposed in Fastboot USB mode...");
+            try
+            {
+                var service = new FastbootDeviceService(fastbootExe);
+                var found = await Task.Run(() => service.ListDevices());
+                AppendLog("Fastboot devices found: " + found.Count);
+                foreach (var device in found)
+                    AppendLog("Fastboot: " + device.Serial + (string.IsNullOrWhiteSpace(device.Details) ? "" : " | " + device.Details));
+                SetStatus(found.Count == 0
+                    ? "No Fastboot device detected. The phone may use another recovery interface or require a Windows driver."
+                    : "Fastboot device detected. This build only identifies it; it does not unlock or erase the phone.");
+            }
+            catch (Exception ex)
+            {
+                SetStatus("Fastboot scan failed: " + ex.Message);
+                AppendLog(ex.ToString());
+            }
         }
 
         private async Task InspectUsbHardware()

@@ -27,6 +27,7 @@
     <Compile Include="AndroidDevice.cs" />
     <Compile Include="AndroidDeviceService.cs" />
     <Compile Include="FactoryResetGuide.cs" />
+    <Compile Include="ResetPreflightChecklist.cs" />
     <Compile Include="UsbDeviceScanner.cs" />
     <Compile Include="FastbootDeviceService.cs" />
     <Compile Include="UsbDeviceClassifier.cs" />

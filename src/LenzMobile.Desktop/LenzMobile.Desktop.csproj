@@ -28,6 +28,6 @@
       <Project>{A22C2B37-4B5B-47C9-AC30-80B9E34E6201}</Project><Name>LenzMobile.Android</Name>
     </ProjectReference>
   </ItemGroup>
-  <ItemGroup><Compile Include="Program.cs" /><Compile Include="MainForm.cs" /><Compile Include="GuidedResetDialog.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="Program.cs" /><Compile Include="MainForm.cs" /><Compile Include="GuidedResetDialog.cs" /><Compile Include="FastbootWipeDialog.cs" /></ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

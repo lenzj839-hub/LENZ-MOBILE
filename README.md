@@ -41,3 +41,8 @@ LENZ-MOBILE is for devices the user owns or is explicitly authorized to service.
 5. Package and test x86/x64 releases on Windows 10 and Windows 11.
 
 See [Architecture](docs/ARCHITECTURE.md), [Security](docs/SECURITY.md), [Factory-reset workflow](docs/FACTORY_RESET.md), and [Roadmap](docs/ROADMAP.md).
+
+
+## USB connection
+
+USB data-cable connection is the primary phone connection method. See [USB connection requirements](docs/USB_CONNECTION.md) for cable, driver, device-mode, compatibility, and safety details.

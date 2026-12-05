@@ -24,6 +24,9 @@ namespace LenzMobile.Tests
             Run("Execution rejects authorization for a different identity object", TestDifferentIdentityBlocked);
             Run("Recovery guide clearly states no wipe was sent", TestRecoveryGuideDoesNotClaimWipe);
             Run("Forgot-password guide explains unauthorized ADB limits and FRP", TestForgotPasswordGuide);
+            Run("Reset availability distinguishes authorized recovery handoff", TestAuthorizedAvailability);
+            Run("Reset availability blocks unauthorized laptop reset", TestUnauthorizedAvailability);
+            Run("Reset availability requires exact model identification", TestMissingIdentityAvailability);
 
             Console.WriteLine();
             Console.WriteLine("RESULT: " + passed + " passed; " + failed + " failed.");
@@ -165,6 +168,37 @@ namespace LenzMobile.Tests
             Assert(guide.Contains("does not unlock the phone"), "Guide must not imply a lock bypass.");
             Assert(guide.Contains("Google account previously synced"), "Guide must warn about the previously synced Google account.");
             Assert(guide.Contains("No reset command was sent"), "Guidance must not claim a wipe happened.");
+        }
+
+        private static void TestAuthorizedAvailability()
+        {
+            var result = new ResetAvailabilityService().Check(new AndroidDevice {
+                Manufacturer = "Samsung", Model = "SM-A125F", State = "device"
+            });
+            Assert(result.Availability == FactoryResetAvailability.OwnerMustCompleteOnPhone,
+                "Authorized ADB should report the owner-completed recovery route.");
+            Assert(!result.LaptopCanPerformWipe, "ADB recovery handoff must not claim laptop-side wipe.");
+            Assert(result.NextStep.Contains("owner must select"), "Next step must explain owner action.");
+        }
+
+        private static void TestUnauthorizedAvailability()
+        {
+            var result = new ResetAvailabilityService().Check(new AndroidDevice {
+                Manufacturer = "Samsung", Model = "SM-A125F", State = "unauthorized"
+            });
+            Assert(result.Availability == FactoryResetAvailability.NoVerifiedLaptopRoute,
+                "Unauthorized ADB must not be reported as laptop reset available.");
+            Assert(!result.LaptopCanPerformWipe, "Unauthorized ADB must never enable laptop wipe.");
+        }
+
+        private static void TestMissingIdentityAvailability()
+        {
+            var result = new ResetAvailabilityService().Check(new AndroidDevice {
+                Manufacturer = "Unknown", Model = "", State = "offline"
+            });
+            Assert(result.Availability == FactoryResetAvailability.MoreIdentificationRequired,
+                "Missing model must require more identification.");
+            Assert(!result.LaptopCanPerformWipe, "Unknown identity must not enable reset.");
         }
 
         private static void TestDifferentIdentityBlocked()

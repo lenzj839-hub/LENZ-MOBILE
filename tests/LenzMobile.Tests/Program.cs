@@ -206,16 +206,12 @@ namespace LenzMobile.Tests
         private static void TestFastbootReadiness()
         {
             var service = new ResetAvailabilityService();
-            var locked = service.CheckFastboot(new FastbootResetPreflight {
-                Serial = "FB-123", Product = "device-product", BootloaderUnlocked = false
-            });
+            var locked = service.CheckFastboot(new FastbootResetPreflight("FB-123", "device-product", false));
             Assert(locked.Availability == FactoryResetAvailability.NoVerifiedLaptopRoute,
                 "A locked or unconfirmed bootloader must not be marked ready.");
             Assert(!locked.LaptopCanPerformWipe, "A locked bootloader must never enable laptop wipe.");
 
-            var ready = service.CheckFastboot(new FastbootResetPreflight {
-                Serial = "FB-123", Product = "device-product", BootloaderUnlocked = true
-            });
+            var ready = service.CheckFastboot(new FastbootResetPreflight("FB-123", "device-product", true));
             Assert(ready.Availability == FactoryResetAvailability.LaptopWipeAvailable,
                 "A positively unlocked Fastboot device should expose the guarded wipe route.");
             Assert(ready.LaptopCanPerformWipe, "Ready Fastboot preflight should expose the existing guarded route.");

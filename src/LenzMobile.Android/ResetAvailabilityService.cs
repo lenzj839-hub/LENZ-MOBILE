@@ -6,6 +6,7 @@ namespace LenzMobile.Android
     {
         MoreIdentificationRequired,
         OwnerMustCompleteOnPhone,
+        LaptopWipeAvailable,
         NoVerifiedLaptopRoute
     }
 
@@ -59,6 +60,40 @@ namespace LenzMobile.Android
             result.Availability = FactoryResetAvailability.NoVerifiedLaptopRoute;
             result.Summary = "The phone is visible to ADB but this computer is not authorized. No laptop reset method is currently verified for this connection.";
             result.NextStep = "Use the exact model's official owner-operated recovery instructions or an authorized manufacturer service route. Do not attempt lock or account bypass.";
+            return result;
+        }
+
+        /// <summary>
+        /// Assesses the already-discovered Fastboot connection. A positive result is
+        /// limited to the existing guarded wipe route: Fastboot must positively report
+        /// an unlocked bootloader and a product identifier. This is not a universal
+        /// model guarantee or proof that the wipe has completed.
+        /// </summary>
+        public FactoryResetAvailabilityResult CheckFastboot(FastbootResetPreflight preflight)
+        {
+            if (preflight == null) throw new ArgumentNullException(nameof(preflight));
+            var result = new FactoryResetAvailabilityResult
+            {
+                Manufacturer = "Android Fastboot",
+                Model = Clean(preflight.Product),
+                ConnectionState = "Fastboot",
+                LaptopCanPerformWipe = false
+            };
+
+            if (string.IsNullOrWhiteSpace(preflight.Serial) ||
+                string.IsNullOrWhiteSpace(preflight.Product) ||
+                !preflight.BootloaderUnlocked)
+            {
+                result.Availability = FactoryResetAvailability.NoVerifiedLaptopRoute;
+                result.Summary = "Fastboot did not provide all required identity and unlocked-bootloader checks. No laptop wipe route is ready.";
+                result.NextStep = "Keep the device unchanged and use the manufacturer's documented recovery or service process. Do not unlock or bypass protections.";
+                return result;
+            }
+
+            result.Availability = FactoryResetAvailability.LaptopWipeAvailable;
+            result.LaptopCanPerformWipe = true;
+            result.Summary = "The existing guarded Fastboot wipe route is available: the connected device reports a product identifier and an already-unlocked bootloader.";
+            result.NextStep = "Reconfirm the device serial and product, obtain the owner's explicit permission and data-loss acceptance, then use WIPE VIA UNLOCKED FASTBOOT. A command acceptance is not proof of a completed factory reset.";
             return result;
         }
 

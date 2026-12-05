@@ -12,6 +12,7 @@ namespace LenzMobile.Android
         AndroidMtp,
         MediaTekPreloader,
         QualcommEmergencyDownload,
+        BontelFeaturePhone,
         NokiaOrHmd,
         FeaturePhoneOrModem,
         AppleMobile,
@@ -58,6 +59,11 @@ namespace LenzMobile.Android
 
             if (ContainsAny(value, "qualcomm hs-usb qdloader", "9008", "vid_05c6"))
                 return Result(UsbDeviceFamily.QualcommEmergencyDownload, "Possible Qualcomm emergency-download interface. Do not flash or erase without an exact, verified manufacturer procedure.", false);
+
+            // Bontel is a target brand in the Kenyan feature-phone category.
+            // Brand detection is only a hint; it never enables a reset operation.
+            if (value.Contains("bontel"))
+                return Result(UsbDeviceFamily.BontelFeaturePhone, "Bontel-branded device detected. Confirm the exact model; no reset capability is implied until a model-specific procedure is verified.", false);
 
             if (ContainsAny(value, "nokia", "hmd global", "vid_0421"))
                 return Result(UsbDeviceFamily.NokiaOrHmd, "Possible Nokia/HMD USB device. Exact model and supported service method are not yet established.", false);

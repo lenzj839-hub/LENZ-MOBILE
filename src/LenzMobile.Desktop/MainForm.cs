@@ -79,7 +79,9 @@ namespace LenzMobile.Desktop
             content.RowStyles.Add(new RowStyle(SizeType.Absolute, 66));
             content.RowStyles.Add(new RowStyle(SizeType.Percent, 56));
             content.RowStyles.Add(new RowStyle(SizeType.Percent, 44));
-            mainViewport.Controls.Add(content);\n            Action resizeContent = delegate { content.Width = Math.Max(0, mainViewport.ClientSize.Width); content.Height = Math.Max(680, mainViewport.ClientSize.Height); mainViewport.AutoScrollMinSize = new Size(0, content.Height); };\n            mainViewport.Resize += (s, e) => resizeContent();\n            resizeContent();
+            mainViewport.Controls.Add(content);
+            Action resizeContent = delegate { content.Width = Math.Max(0, mainViewport.ClientSize.Width); content.Height = Math.Max(680, mainViewport.ClientSize.Height); mainViewport.AutoScrollMinSize = new Size(0, content.Height); };\n            mainViewport.Resize += (s, e) => resizeContent();
+            resizeContent();
 
             content.Controls.Add(BuildHeader(), 0, 0);
             content.Controls.Add(BuildAdbPicker(), 0, 1);
@@ -134,7 +136,8 @@ namespace LenzMobile.Desktop
             button.FlatAppearance.BorderSize = 0;
             button.FlatAppearance.MouseOverBackColor = Color.FromArgb(38, 35, 85);
             button.Click += (s, e) => action();
-            nav.Controls.Add(button);\n            nav.Resize += (s, e) => button.Width = Math.Max(100, nav.ClientSize.Width - button.Margin.Horizontal - 4);
+            nav.Controls.Add(button);
+            nav.Resize += (s, e) => button.Width = Math.Max(100, nav.ClientSize.Width - button.Margin.Horizontal - 4);
         }
 
         private Control BuildHeader()

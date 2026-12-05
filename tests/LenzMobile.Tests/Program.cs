@@ -27,6 +27,8 @@ namespace LenzMobile.Tests
             Run("Reset availability distinguishes authorized recovery handoff", TestAuthorizedAvailability);
             Run("Reset availability blocks unauthorized laptop reset", TestUnauthorizedAvailability);
             Run("Reset availability requires exact model identification", TestMissingIdentityAvailability);
+            Run("Fastboot readiness requires a positively unlocked bootloader", TestFastbootReadiness);
+            Run("Fastboot readiness never claims reset completion", TestFastbootReadyDoesNotClaimCompletion);
 
             Console.WriteLine();
             Console.WriteLine("RESULT: " + passed + " passed; " + failed + " failed.");
@@ -199,6 +201,33 @@ namespace LenzMobile.Tests
             Assert(result.Availability == FactoryResetAvailability.MoreIdentificationRequired,
                 "Missing model must require more identification.");
             Assert(!result.LaptopCanPerformWipe, "Unknown identity must not enable reset.");
+        }
+
+        private static void TestFastbootReadiness()
+        {
+            var service = new ResetAvailabilityService();
+            var locked = service.CheckFastboot(new FastbootResetPreflight {
+                Serial = "FB-123", Product = "device-product", BootloaderUnlocked = false
+            });
+            Assert(locked.Availability == FactoryResetAvailability.NoVerifiedLaptopRoute,
+                "A locked or unconfirmed bootloader must not be marked ready.");
+            Assert(!locked.LaptopCanPerformWipe, "A locked bootloader must never enable laptop wipe.");
+
+            var ready = service.CheckFastboot(new FastbootResetPreflight {
+                Serial = "FB-123", Product = "device-product", BootloaderUnlocked = true
+            });
+            Assert(ready.Availability == FactoryResetAvailability.LaptopWipeAvailable,
+                "A positively unlocked Fastboot device should expose the guarded wipe route.");
+            Assert(ready.LaptopCanPerformWipe, "Ready Fastboot preflight should expose the existing guarded route.");
+        }
+
+        private static void TestFastbootReadyDoesNotClaimCompletion()
+        {
+            var ready = new ResetAvailabilityService().CheckFastboot(new FastbootResetPreflight {
+                Serial = "FB-123", Product = "device-product", BootloaderUnlocked = true
+            });
+            Assert(ready.Summary.Contains("already-unlocked"), "Readiness must describe the unlocked bootloader requirement.");
+            Assert(ready.NextStep.Contains("not proof"), "Readiness must not claim that a reset has completed.");
         }
 
         private static void TestDifferentIdentityBlocked()

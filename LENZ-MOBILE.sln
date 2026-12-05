@@ -1,0 +1,24 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LenzMobile.Android", "src\LenzMobile.Android\LenzMobile.Android.csproj", "{A22C2B37-4B5B-47C9-AC30-80B9E34E6201}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LenzMobile.Desktop", "src\LenzMobile.Desktop\LenzMobile.Desktop.csproj", "{B31A2A44-2A70-4E63-89F4-89E5D4A11C03}"
+EndProject
+Global
+ GlobalSection(SolutionConfigurationPlatforms) = preSolution
+  Debug|x86 = Debug|x86
+  Release|x86 = Release|x86
+ EndGlobalSection
+ GlobalSection(ProjectConfigurationPlatforms) = postSolution
+  {A22C2B37-4B5B-47C9-AC30-80B9E34E6201}.Debug|x86.ActiveCfg = Debug|AnyCPU
+  {A22C2B37-4B5B-47C9-AC30-80B9E34E6201}.Debug|x86.Build.0 = Debug|AnyCPU
+  {A22C2B37-4B5B-47C9-AC30-80B9E34E6201}.Release|x86.ActiveCfg = Release|AnyCPU
+  {A22C2B37-4B5B-47C9-AC30-80B9E34E6201}.Release|x86.Build.0 = Release|AnyCPU
+  {B31A2A44-2A70-4E63-89F4-89E5D4A11C03}.Debug|x86.ActiveCfg = Debug|x86
+  {B31A2A44-2A70-4E63-89F4-89E5D4A11C03}.Debug|x86.Build.0 = Debug|x86
+  {B31A2A44-2A70-4E63-89F4-89E5D4A11C03}.Release|x86.ActiveCfg = Release|x86
+  {B31A2A44-2A70-4E63-89F4-89E5D4A11C03}.Release|x86.Build.0 = Release|x86
+ EndGlobalSection
+EndGlobal

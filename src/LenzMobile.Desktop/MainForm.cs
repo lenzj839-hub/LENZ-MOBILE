@@ -46,7 +46,9 @@ namespace LenzMobile.Desktop
             scanButton.Text = "Scan USB devices";
             scanButton.SetBounds(28, 172, 180, 38);
             scanButton.Click += async (s, e) => await ScanDevices();
-            Controls.Add(adbLabel); Controls.Add(adbPath); Controls.Add(browse); Controls.Add(scanButton);
+            var usbButton = MakeButton("Inspect Windows USB", 220, 172, 190, 38);
+            usbButton.Click += async (s, e) => await InspectUsbHardware();
+            Controls.Add(adbLabel); Controls.Add(adbPath); Controls.Add(browse); Controls.Add(scanButton); Controls.Add(usbButton);
 
             var deviceLabel = new Label { Text = "Detected Android devices", AutoSize = true, Location = new Point(28, 230) };
             devices.SetBounds(28, 254, 380, 230);
@@ -128,6 +130,28 @@ namespace LenzMobile.Desktop
                 AppendLog(ex.ToString());
             }
             finally { scanButton.Enabled = true; }
+        }
+
+        private async Task InspectUsbHardware()
+        {
+            SetStatus("Reading Windows USB Plug-and-Play inventory...");
+            try
+            {
+                var scanner = new UsbDeviceScanner();
+                var usbDevices = await Task.Run(() => scanner.ListUsbInterfaces());
+                AppendLog("Windows reports " + usbDevices.Count + " USB Plug-and-Play interface(s).");
+                foreach (var item in usbDevices)
+                {
+                    // Log the interface description and status. Device IDs can contain long hardware identifiers.
+                    AppendLog(item.ToString());
+                }
+                SetStatus("USB inventory complete. This is hardware detection only; it does not prove a phone supports reset.");
+            }
+            catch (Exception ex)
+            {
+                SetStatus("USB inventory failed: " + ex.Message);
+                AppendLog(ex.ToString());
+            }
         }
 
         private void UpdateSelection()

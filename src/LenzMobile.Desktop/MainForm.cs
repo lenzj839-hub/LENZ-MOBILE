@@ -484,8 +484,11 @@ namespace LenzMobile.Desktop
                     var result = await Task.Run(() => service.Wipe(preflight, preflight.Serial, preflight.Product,
                         confirm.OwnerConfirmed, confirm.DataLossAccepted, confirm.ConfirmationPhrase));
                     AppendLog("FASTBOOT WIPE COMMAND ACCEPTED: " + result.Message);
-                    SetStatus("Fastboot accepted the wipe command. This is not proof of complete reset; check device startup and account verification.");
-                    MessageBox.Show(this, result.Message + "\r\n\r\nDo not report a fully verified factory reset until the phone has restarted and the owner confirms setup completed.", "Fastboot wipe command accepted", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    AppendLog("FASTBOOT REBOOT REQUEST: " + (result.RebootCommandAccepted ? "ACCEPTED" : "NOT ACCEPTED — inspect the phone before doing anything else."));
+                    SetStatus(result.RebootCommandAccepted
+                        ? "Wipe command and reboot request accepted. Verify startup and owner account setup; erasure is not independently proven."
+                        : "Wipe command accepted, but automatic reboot failed. Inspect the phone; do not repeat the wipe blindly.");
+                    MessageBox.Show(this, result.Message + "\r\n\r\nDo not report a fully verified factory reset until the phone has restarted and the owner confirms setup completed.", "Fastboot wipe result", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
             catch (Exception ex)

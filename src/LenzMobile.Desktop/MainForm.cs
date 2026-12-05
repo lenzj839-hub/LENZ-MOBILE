@@ -430,8 +430,13 @@ namespace LenzMobile.Desktop
                 deviceModel.Text = "Model       :  " + full.Model;
                 deviceMode.Text = "USB Mode :  ADB authorized";
                 deviceState.Text = "Status       :  " + full.State;
-                AppendLog("Identified " + full.Manufacturer + " " + full.Model + " (" + full.Product + ")");
-                SetStatus("Device information read. Confirm the physical model before any service action.");
+                AppendLog("DEVICE IDENTITY: " + Value(full.Manufacturer) + " " + Value(full.Model));
+                AppendLog("Product: " + Value(full.Product) + " | Android: " + Value(full.AndroidVersion) + " | API level: " + Value(full.SdkVersion));
+                AppendLog("Security patch: " + Value(full.SecurityPatch));
+                AppendLog("Build fingerprint: " + Value(full.BuildFingerprint));
+                AppendLog("Identity source: Android read-only system properties via authorized ADB.");
+                AppendLog("Reset capability: NOT inferred from brand or diagnostics; exact-model validation is still required.");
+                SetStatus("Device diagnostics collected. Confirm the physical model before any service action.");
             }
             catch (Exception ex) { SetStatus("Identification failed: " + ex.Message); AppendLog(ex.ToString()); }
             finally { UpdateSelection(); }
@@ -582,6 +587,11 @@ namespace LenzMobile.Desktop
                 "LENZ-MOBILE settings\r\n\r\nADB executable: " + (String.IsNullOrWhiteSpace(adbPath.Text) ? "Not selected" : adbPath.Text) +
                 "\r\n\r\nThis build uses local Windows USB inventory and official Android platform-tools. It does not bypass device locks or anti-theft protection.",
                 "Settings", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        private static string Value(string value)
+        {
+            return String.IsNullOrWhiteSpace(value) ? "Not reported" : value.Trim();
         }
 
         private void SetStatus(string message) { status.Text = "●  " + message; }

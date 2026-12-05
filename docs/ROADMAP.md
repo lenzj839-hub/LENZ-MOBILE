@@ -15,14 +15,16 @@
 - [x] Read basic model, manufacturer, and product properties for authorized devices.
 - [x] Request reboot into standard Android recovery.
 - [x] Document safe manual factory-reset confirmation and FRP warning.
-- [ ] Add supported-model capability profiles and driver diagnostics.
+- [x] Add initial Windows USB inventory and conservative family hints (detection only).
+- [ ] Add supported-model capability profiles and driver diagnostics for Android and Kenyan feature phones.
 - [ ] Add explicit pre-reset confirmation UI and device identity re-check.
 
 ## Phase 2 — Factory reset workflow (primary milestone)
 
 - [ ] Build Windows desktop UI for device selection and reset preparation.
 - [ ] Implement backup, battery, ownership, and Google-account preflight checklist.
-- [ ] Add manufacturer/model-specific supported recovery guidance.
+- [ ] Add manufacturer/model-specific supported recovery guidance for Android smartphones.
+- [ ] Add manufacturer-approved service/reset profiles for supported keypad/feature phones (Nokia/HMD, itel, Tecno, and other common models).
 - [ ] Request recovery reboot only after explicit confirmation.
 - [ ] Detect reconnection and verify observable post-reset state.
 - [ ] Report success only when verified; otherwise show inconclusive/failure.

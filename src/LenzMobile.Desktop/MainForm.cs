@@ -27,241 +27,346 @@ namespace LenzMobile.Desktop
         private readonly ToolTip tips = new ToolTip();
         private IList<AndroidDevice> detected = new List<AndroidDevice>();
         private IList<UsbInterface> lastUsbInventory = new List<UsbInterface>();
+        private Panel mainViewport;
+        private Panel deviceSection;
+        private Panel actionSection;
+        private Panel quickSection;
+        private Panel logSection;
 
-        private readonly Color bg = Color.FromArgb(7, 9, 22);
-        private readonly Color panel = Color.FromArgb(15, 19, 42);
-        private readonly Color purple = Color.FromArgb(116, 35, 210);
-        private readonly Color cyan = Color.FromArgb(0, 174, 235);
-        private readonly Color green = Color.FromArgb(0, 170, 105);
-        private readonly Color red = Color.FromArgb(190, 35, 55);
+        private readonly Color bg = Color.FromArgb(8, 10, 24);
+        private readonly Color sidebarColor = Color.FromArgb(5, 7, 18);
+        private readonly Color panelColor = Color.FromArgb(17, 22, 45);
+        private readonly Color cyan = Color.FromArgb(0, 178, 230);
+        private readonly Color purple = Color.FromArgb(112, 54, 205);
+        private readonly Color green = Color.FromArgb(0, 160, 112);
+        private readonly Color red = Color.FromArgb(177, 49, 67);
+        private readonly Color textColor = Color.FromArgb(235, 240, 255);
+        private readonly Color muted = Color.FromArgb(160, 174, 205);
 
         public MainForm()
         {
-            Text = "LENZ-MOBILE v1.0.0 | Universal Phone Service Lab";
-            MinimumSize = new Size(980, 700);
+            Text = "LENZ-MOBILE | Phone Service Workstation";
+            MinimumSize = new Size(960, 680);
             Size = new Size(1180, 790);
             StartPosition = FormStartPosition.CenterScreen;
             BackColor = bg;
-            ForeColor = Color.White;
+            ForeColor = textColor;
             Font = new Font("Segoe UI", 9F);
+            AutoScaleMode = AutoScaleMode.Font;
             BuildLayout();
             SetStatus("READY  •  Connect a phone using a USB data cable, then scan.");
-            AppendLog("LENZ-MOBILE desktop started. Local USB inspection is ready.");
+            AppendLog("LENZ-MOBILE desktop started. USB and ADB inspection is ready.");
         }
 
         private void BuildLayout()
         {
-            var sidebar = new Panel { Dock = DockStyle.Left, Width = 205, BackColor = Color.FromArgb(5, 7, 19), Padding = new Padding(14) };
-            Controls.Add(sidebar);
-            var brand = new Label { Text = "◈  LENZ-MOBILE", Font = new Font("Segoe UI", 17, FontStyle.Bold), ForeColor = Color.FromArgb(65, 210, 255), Dock = DockStyle.Top, Height = 62, TextAlign = ContentAlignment.MiddleCenter };
-            sidebar.Controls.Add(brand);
-            var strap = new Label { Text = "CONNECT  •  IDENTIFY  •  SERVICE", ForeColor = Color.LightGray, Dock = DockStyle.Top, Height = 34, TextAlign = ContentAlignment.TopCenter, Font = new Font("Segoe UI", 7.5F, FontStyle.Bold) };
-            sidebar.Controls.Add(strap);
-            var nav = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 330, FlowDirection = FlowDirection.TopDown, WrapContents = false, BackColor = Color.Transparent };
-            sidebar.Controls.Add(nav);
-            AddNav(nav, "⌂   Dashboard", true);
-            AddNav(nav, "⚡   Action Centre", false);
-            AddNav(nav, "▣   USB Tools", false);
-            AddNav(nav, "ⓘ   Device Info", false);
-            AddNav(nav, "▦   Brand Coverage", false);
-            AddNav(nav, "⚙   Settings", false);
-            var sideNote = new Label { Text = "INDEPENDENT WINDOWS TOOL\r\n\r\nWindows 10 x86\r\nWindows 10 / 11 x64\r\n\r\nBontel • itel • Tecno\r\nSamsung • Nokia / HMD\r\nand more model research", Dock = DockStyle.Bottom, Height = 155, ForeColor = Color.FromArgb(170, 184, 215), Font = new Font("Segoe UI", 8.5F), TextAlign = ContentAlignment.MiddleLeft };
-            sidebar.Controls.Add(sideNote);
+            var shell = new TableLayoutPanel { Dock = DockStyle.Fill, BackColor = bg, ColumnCount = 2, RowCount = 1, Margin = Padding.Empty, Padding = Padding.Empty };
+            shell.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 205));
+            shell.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            shell.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+            Controls.Add(shell);
 
-            var main = new Panel { Dock = DockStyle.Fill, BackColor = bg, Padding = new Padding(18, 12, 18, 12), AutoScroll = true };
-            Controls.Add(main);
-            var header = new Panel { Dock = DockStyle.Top, Height = 92, BackColor = bg };
-            main.Controls.Add(header);
-            var title = new Label { Text = "LENZ-MOBILE", Font = new Font("Segoe UI", 27, FontStyle.Bold | FontStyle.Italic), ForeColor = Color.White, Location = new Point(4, 2), AutoSize = true };
+            var sidebar = BuildSidebar();
+            shell.Controls.Add(sidebar, 0, 0);
+
+            mainViewport = new Panel { Dock = DockStyle.Fill, BackColor = bg, Padding = new Padding(18, 12, 18, 10), AutoScroll = true };
+            shell.Controls.Add(mainViewport, 1, 0);
+
+            var content = new TableLayoutPanel { Dock = DockStyle.Top, AutoSize = false, Height = 690, BackColor = bg, ColumnCount = 1, RowCount = 4, Margin = Padding.Empty, Padding = Padding.Empty };
+            content.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            content.RowStyles.Add(new RowStyle(SizeType.Absolute, 78));
+            content.RowStyles.Add(new RowStyle(SizeType.Absolute, 76));
+            content.RowStyles.Add(new RowStyle(SizeType.Percent, 58));
+            content.RowStyles.Add(new RowStyle(SizeType.Percent, 42));
+            mainViewport.Controls.Add(content);
+
+            content.Controls.Add(BuildHeader(), 0, 0);
+            content.Controls.Add(BuildAdbPicker(), 0, 1);
+            content.Controls.Add(BuildMainRow(), 0, 2);
+            content.Controls.Add(BuildBottomRow(), 0, 3);
+
+            var footer = new Panel { Dock = DockStyle.Bottom, Height = 34, BackColor = sidebarColor };
+            status.Dock = DockStyle.Fill;
+            status.TextAlign = ContentAlignment.MiddleLeft;
+            status.ForeColor = Color.FromArgb(105, 220, 255);
+            status.Padding = new Padding(12, 0, 0, 0);
+            footer.Controls.Add(status);
+            Controls.Add(footer);
+            footer.BringToFront();
+        }
+
+        private Control BuildSidebar()
+        {
+            var side = new TableLayoutPanel { Dock = DockStyle.Fill, BackColor = sidebarColor, Padding = new Padding(12, 16, 12, 12), ColumnCount = 1, RowCount = 4 };
+            side.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            side.RowStyles.Add(new RowStyle(SizeType.Absolute, 62));
+            side.RowStyles.Add(new RowStyle(SizeType.Absolute, 32));
+            side.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+            side.RowStyles.Add(new RowStyle(SizeType.Absolute, 150));
+
+            var brand = new Label { Text = "◈ LENZ-MOBILE", Dock = DockStyle.Fill, ForeColor = Color.FromArgb(70, 210, 255), Font = new Font("Segoe UI", 16, FontStyle.Bold), TextAlign = ContentAlignment.MiddleCenter };
+            side.Controls.Add(brand, 0, 0);
+            var strap = new Label { Text = "CONNECT  •  IDENTIFY  •  SERVICE", Dock = DockStyle.Fill, ForeColor = muted, Font = new Font("Segoe UI", 7.5F, FontStyle.Bold), TextAlign = ContentAlignment.MiddleCenter };
+            side.Controls.Add(strap, 0, 1);
+
+            var nav = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoScroll = true, BackColor = sidebarColor, Padding = new Padding(0, 12, 0, 0) };
+            side.Controls.Add(nav, 0, 2);
+            AddNav(nav, "⌂   Dashboard", delegate { mainViewport.AutoScrollPosition = new Point(0, 0); SetStatus("Dashboard"); });
+            AddNav(nav, "⚡   Action Centre", delegate { ScrollTo(actionSection); });
+            AddNav(nav, "▣   USB Tools", delegate { ScrollTo(quickSection); });
+            AddNav(nav, "ⓘ   Device Info", delegate { ScrollTo(deviceSection); });
+            AddNav(nav, "▦   Brand Coverage", delegate { ShowBrandCoverage(); ScrollTo(logSection); });
+            AddNav(nav, "⚙   Settings", delegate { ShowSettings(); });
+
+            var note = new Label
+            {
+                Text = "INDEPENDENT WINDOWS TOOL\r\n\r\nWindows 10 x86\r\nWindows 10 / 11 x64\r\n\r\nBontel • itel • Tecno\r\nSamsung • Nokia / HMD\r\nExact-model support is verified separately.",
+                Dock = DockStyle.Fill, ForeColor = muted, Font = new Font("Segoe UI", 8.2F), TextAlign = ContentAlignment.MiddleLeft
+            };
+            side.Controls.Add(note, 0, 3);
+            return side;
+        }
+
+        private void AddNav(FlowLayoutPanel nav, string caption, Action action)
+        {
+            var button = new Button { Text = caption, Width = 176, Height = 42, TextAlign = ContentAlignment.MiddleLeft, Padding = new Padding(10, 0, 0, 0), BackColor = sidebarColor, ForeColor = textColor, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 9.5F, FontStyle.Bold), Cursor = Cursors.Hand, Margin = new Padding(0, 3, 0, 3) };
+            button.FlatAppearance.BorderSize = 0;
+            button.FlatAppearance.MouseOverBackColor = Color.FromArgb(38, 35, 85);
+            button.Click += (s, e) => action();
+            nav.Controls.Add(button);
+        }
+
+        private Control BuildHeader()
+        {
+            var header = new Panel { Dock = DockStyle.Fill, BackColor = bg };
+            var title = new Label { Text = "LENZ-MOBILE", Font = new Font("Segoe UI", 25, FontStyle.Bold), ForeColor = textColor, Location = new Point(2, 0), AutoSize = true };
+            var subtitle = new Label { Text = "Phone diagnostics, reset preparation & USB service workstation", Font = new Font("Segoe UI", 10, FontStyle.Bold), ForeColor = cyan, Location = new Point(5, 43), AutoSize = true };
             header.Controls.Add(title);
-            var subtitle = new Label { Text = "Phone reset preparation & USB service workstation", Font = new Font("Segoe UI", 11, FontStyle.Bold), ForeColor = Color.FromArgb(0, 205, 240), Location = new Point(8, 49), AutoSize = true };
             header.Controls.Add(subtitle);
-            var slogan = new Label { Text = "ANY BRAND. EXACT MODEL. VERIFIED PROCEDURE.", ForeColor = Color.FromArgb(190, 120, 255), Font = new Font("Segoe UI", 9, FontStyle.Bold), Dock = DockStyle.Right, Width = 310, TextAlign = ContentAlignment.MiddleRight };
-            header.Controls.Add(slogan);
+            return header;
+        }
 
-            var adbPanel = MakePanel(main, "ANDROID PLATFORM-TOOLS");
-            adbPanel.Dock = DockStyle.Top;
-            adbPanel.Height = 72;
-            adbPanel.Padding = new Padding(12, 27, 12, 8);
+        private Control BuildAdbPicker()
+        {
+            Panel body;
+            var section = CreateSection("ANDROID PLATFORM-TOOLS  •  OPTIONAL FOR USB INVENTORY", out body);
+            section.Dock = DockStyle.Fill;
+            var line = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, Padding = new Padding(10, 5, 10, 5), BackColor = panelColor };
+            line.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            line.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 145));
             adbPath.Dock = DockStyle.Fill;
             adbPath.BackColor = Color.FromArgb(7, 11, 26);
-            adbPath.ForeColor = Color.White;
+            adbPath.ForeColor = textColor;
             adbPath.BorderStyle = BorderStyle.FixedSingle;
-            var browse = MakeButton("Browse adb.exe", purple, 132);
-            browse.Dock = DockStyle.Right;
+            adbPath.Margin = new Padding(2, 4, 8, 4);
+            var browse = MakeButton("BROWSE adb.exe", purple);
+            browse.Dock = DockStyle.Fill;
+            browse.Margin = new Padding(2, 3, 2, 3);
             browse.Click += BrowseAdb;
-            adbPanel.Controls.Add(adbPath);
-            adbPanel.Controls.Add(browse);
+            line.Controls.Add(adbPath, 0, 0);
+            line.Controls.Add(browse, 1, 0);
+            body.Controls.Add(line);
+            return section;
+        }
 
-            var row = new TableLayoutPanel { Dock = DockStyle.Top, Height = 300, ColumnCount = 2, RowCount = 1, BackColor = bg, Padding = new Padding(0, 12, 0, 6) };
-            row.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 49F));
-            row.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 51F));
-            main.Controls.Add(row);
-            var devicePanel = MakePanel(row, "CONNECTED DEVICE");
-            devicePanel.Dock = DockStyle.Fill;
-            devicePanel.Margin = new Padding(0, 0, 8, 0);
-            var details = new Panel { Dock = DockStyle.Fill, Padding = new Padding(16, 8, 16, 10), BackColor = Color.Transparent };
-            devicePanel.Controls.Add(details);
-            deviceBrand.Text = "Brand       :  Not identified";
-            deviceModel.Text = "Model       :  Not identified";
-            deviceMode.Text = "USB Mode :  Waiting for scan";
-            deviceState.Text = "Status       :  Not checked";
-            AddDetail(details, deviceBrand, 5);
-            AddDetail(details, deviceModel, 42);
-            AddDetail(details, deviceMode, 79);
-            AddDetail(details, deviceState, 116);
-            devices.Dock = DockStyle.Bottom;
-            devices.Height = 88;
+        private Control BuildMainRow()
+        {
+            var row = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, BackColor = bg, Padding = new Padding(0, 9, 0, 8), Margin = Padding.Empty };
+            row.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+            row.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+
+            Panel deviceBody;
+            deviceSection = CreateSection("CONNECTED DEVICE", out deviceBody);
+            deviceSection.Dock = DockStyle.Fill;
+            deviceSection.Margin = new Padding(0, 0, 7, 0);
+            var info = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 5, Padding = new Padding(12, 6, 12, 8), BackColor = panelColor };
+            info.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            for (int i = 0; i < 4; i++) info.RowStyles.Add(new RowStyle(SizeType.Absolute, 29));
+            info.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+            ConfigureDetail(deviceBrand, "Brand       :  Not identified");
+            ConfigureDetail(deviceModel, "Model       :  Not identified");
+            ConfigureDetail(deviceMode, "USB Mode :  Waiting for scan");
+            ConfigureDetail(deviceState, "Status       :  Not checked");
+            info.Controls.Add(deviceBrand, 0, 0);
+            info.Controls.Add(deviceModel, 0, 1);
+            info.Controls.Add(deviceMode, 0, 2);
+            info.Controls.Add(deviceState, 0, 3);
+            devices.Dock = DockStyle.Fill;
             devices.BackColor = Color.FromArgb(7, 11, 26);
-            devices.ForeColor = Color.White;
+            devices.ForeColor = textColor;
             devices.BorderStyle = BorderStyle.FixedSingle;
+            devices.IntegralHeight = false;
             devices.SelectedIndexChanged += (s, e) => UpdateSelection();
-            devicePanel.Controls.Add(devices);
+            info.Controls.Add(devices, 0, 4);
+            deviceBody.Controls.Add(info);
+            row.Controls.Add(deviceSection, 0, 0);
 
-            var actionPanel = MakePanel(row, "⚡  ACTION CENTRE");
-            actionPanel.Dock = DockStyle.Fill;
-            actionPanel.Margin = new Padding(8, 0, 0, 0);
-            var actionStack = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, Padding = new Padding(12, 8, 12, 4), BackColor = Color.Transparent };
-            actionPanel.Controls.Add(actionStack);
-            scanButton.Text = "1   SCAN USB DEVICES";
+            Panel actionBody;
+            actionSection = CreateSection("⚡  ACTION CENTRE", out actionBody);
+            actionSection.Dock = DockStyle.Fill;
+            actionSection.Margin = new Padding(7, 0, 0, 0);
+            var actions = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 5, Padding = new Padding(12, 5, 12, 8), BackColor = panelColor };
+            actions.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            for (int i = 0; i < 5; i++) actions.RowStyles.Add(new RowStyle(SizeType.Percent, 20));
+            scanButton.Text = "1   SCAN ADB DEVICES";
             scanButton.Click += async (s, e) => await ScanDevices();
-            actionStack.Controls.Add(StyledAction(scanButton, cyan, 45));
-            var usb = new Button { Text = "INSPECT WINDOWS USB", Width = 390, Height = 40 };
-            StyleButton(usb, Color.FromArgb(36, 76, 145));
-            usb.Click += async (s, e) => await InspectUsbHardware();
-            actionStack.Controls.Add(usb);
+            AddAction(actions, scanButton, cyan, 0);
+            var usbButton = new Button { Text = "INSPECT WINDOWS USB" };
+            usbButton.Click += async (s, e) => await InspectUsbHardware();
+            AddAction(actions, usbButton, Color.FromArgb(40, 91, 166), 1);
             identifyButton.Text = "2   IDENTIFY SELECTED MODEL";
             identifyButton.Enabled = false;
             identifyButton.Click += async (s, e) => await IdentifySelected();
-            actionStack.Controls.Add(StyledAction(identifyButton, purple, 45));
+            AddAction(actions, identifyButton, purple, 2);
             safetyButton.Text = "3   RUN SAFETY CHECKS";
             safetyButton.Click += (s, e) => RunSafetyChecks();
-            actionStack.Controls.Add(StyledAction(safetyButton, green, 45));
-            resetButton.Text = "4   FACTORY RESET — NOT AVAILABLE YET";
+            AddAction(actions, safetyButton, green, 3);
+            resetButton.Text = "4   FACTORY RESET — NOT ENABLED";
             resetButton.Enabled = false;
-            resetButton.Click += (s, e) => MessageBox.Show(this, "No physical-device reset procedure has been validated and enabled yet. No data has been erased.", "Factory reset unavailable", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            actionStack.Controls.Add(StyledAction(resetButton, red, 45));
-            tips.SetToolTip(resetButton, "Disabled until an exact model-specific reset procedure is documented and tested.");
+            resetButton.Click += (s, e) => MessageBox.Show(this, "No exact-model reset procedure has been validated for the selected device. No data has been erased.", "Factory reset unavailable", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            AddAction(actions, resetButton, red, 4);
+            tips.SetToolTip(resetButton, "Disabled until an exact model and USB-mode reset procedure has passed validation.");
+            actionBody.Controls.Add(actions);
+            row.Controls.Add(actionSection, 1, 0);
+            return row;
+        }
 
-            var lower = new TableLayoutPanel { Dock = DockStyle.Top, Height = 235, ColumnCount = 2, RowCount = 1, BackColor = bg, Padding = new Padding(0, 8, 0, 8) };
-            lower.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 49F));
-            lower.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 51F));
-            main.Controls.Add(lower);
-            var quick = MakePanel(lower, "QUICK TOOLS");
-            quick.Dock = DockStyle.Fill;
-            quick.Margin = new Padding(0, 0, 8, 0);
-            var quickFlow = new FlowLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(12, 12, 8, 8), BackColor = Color.Transparent };
-            quick.Controls.Add(quickFlow);
-            var fastboot = MakeButton("SCAN FASTBOOT", Color.FromArgb(0, 111, 180), 145);
+        private Control BuildBottomRow()
+        {
+            var row = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, BackColor = bg, Padding = new Padding(0, 2, 0, 0), Margin = Padding.Empty };
+            row.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+            row.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+
+            Panel quickBody;
+            quickSection = CreateSection("QUICK TOOLS", out quickBody);
+            quickSection.Dock = DockStyle.Fill;
+            quickSection.Margin = new Padding(0, 0, 7, 0);
+            var grid = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 2, Padding = new Padding(8), BackColor = panelColor };
+            grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+            grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+            grid.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
+            grid.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
+            var fastboot = MakeButton("SCAN FASTBOOT", Color.FromArgb(0, 111, 180));
             fastboot.Click += async (s, e) => await ScanFastboot();
-            quickFlow.Controls.Add(fastboot);
+            grid.Controls.Add(fastboot, 0, 0);
             exportReportButton.Text = "EXPORT USB REPORT";
             exportReportButton.Enabled = false;
-            StyleButton(exportReportButton, green);
-            exportReportButton.Width = 145;
             exportReportButton.Click += (s, e) => ExportUsbReport();
-            quickFlow.Controls.Add(exportReportButton);
-            var coverage = MakeButton("BRAND COVERAGE", Color.FromArgb(165, 91, 24), 145);
-            coverage.Click += (s, e) => ShowBrandCoverage();
-            quickFlow.Controls.Add(coverage);
+            StyleButton(exportReportButton, green);
+            grid.Controls.Add(exportReportButton, 1, 0);
+            var coverage = MakeButton("BRAND COVERAGE", Color.FromArgb(142, 77, 30));
+            coverage.Click += (s, e) => { ShowBrandCoverage(); ScrollTo(logSection); };
+            grid.Controls.Add(coverage, 0, 1);
             recoveryButton.Text = "REQUEST RECOVERY REBOOT";
             recoveryButton.Enabled = false;
-            StyleButton(recoveryButton, Color.FromArgb(87, 47, 150));
-            recoveryButton.Width = 145;
             recoveryButton.Click += async (s, e) => await RequestRecovery();
-            quickFlow.Controls.Add(recoveryButton);
+            StyleButton(recoveryButton, purple);
+            tips.SetToolTip(recoveryButton, "Only available for an already-authorized ADB device. This does not erase data.");
+            grid.Controls.Add(recoveryButton, 1, 1);
+            quickBody.Controls.Add(grid);
+            row.Controls.Add(quickSection, 0, 0);
 
-            var logPanel = MakePanel(lower, "LIVE ACTIVITY LOG");
-            logPanel.Dock = DockStyle.Fill;
-            logPanel.Margin = new Padding(8, 0, 0, 0);
+            Panel logBody;
+            logSection = CreateSection("LIVE ACTIVITY LOG", out logBody);
+            logSection.Dock = DockStyle.Fill;
+            logSection.Margin = new Padding(7, 0, 0, 0);
             log.Multiline = true;
             log.ReadOnly = true;
-            log.ScrollBars = ScrollBars.Vertical;
+            log.WordWrap = false;
+            log.ScrollBars = ScrollBars.Both;
             log.Dock = DockStyle.Fill;
-            log.BackColor = Color.FromArgb(5, 8, 22);
-            log.ForeColor = Color.FromArgb(160, 230, 180);
+            log.BackColor = Color.FromArgb(5, 8, 21);
+            log.ForeColor = Color.FromArgb(155, 230, 185);
             log.BorderStyle = BorderStyle.None;
             log.Font = new Font("Consolas", 8.5F);
-            logPanel.Controls.Add(log);
-
-            var footer = new Panel { Dock = DockStyle.Bottom, Height = 38, BackColor = Color.FromArgb(5, 7, 19) };
-            Controls.Add(footer);
-            status.Dock = DockStyle.Fill;
-            status.TextAlign = ContentAlignment.MiddleLeft;
-            status.ForeColor = Color.FromArgb(100, 220, 255);
-            status.Padding = new Padding(12, 0, 0, 0);
-            footer.Controls.Add(status);
+            logBody.Controls.Add(log);
+            row.Controls.Add(logSection, 1, 0);
+            return row;
         }
 
-        private void AddNav(FlowLayoutPanel nav, string text, bool active)
+        private Panel CreateSection(string caption, out Panel body)
         {
-            var item = new Label { Text = text, Width = 175, Height = 43, TextAlign = ContentAlignment.MiddleLeft, Padding = new Padding(12, 0, 0, 0), ForeColor = Color.White, BackColor = active ? Color.FromArgb(72, 24, 145) : Color.Transparent, Font = new Font("Segoe UI", 9.5F, FontStyle.Bold), Margin = new Padding(0, 3, 0, 3) };
-            nav.Controls.Add(item);
+            var section = new Panel { BackColor = panelColor, Padding = new Padding(10), Margin = new Padding(4) };
+            var heading = new Label { Text = caption, Dock = DockStyle.Top, Height = 31, ForeColor = Color.FromArgb(75, 215, 255), Font = new Font("Segoe UI", 9.5F, FontStyle.Bold), TextAlign = ContentAlignment.MiddleLeft };
+            body = new Panel { Dock = DockStyle.Fill, BackColor = panelColor, Margin = Padding.Empty };
+            section.Controls.Add(body);
+            section.Controls.Add(heading);
+            return section;
         }
 
-        private Panel MakePanel(Control parent, string caption)
+        private void ConfigureDetail(Label label, string value)
         {
-            var p = new Panel { BackColor = panel, Padding = new Padding(12), Margin = new Padding(4) };
-            var heading = new Label { Text = caption, Dock = DockStyle.Top, Height = 32, ForeColor = Color.FromArgb(80, 215, 255), Font = new Font("Segoe UI", 10, FontStyle.Bold), TextAlign = ContentAlignment.MiddleLeft };
-            p.Controls.Add(heading);
-            parent.Controls.Add(p);
-            return p;
+            label.Text = value;
+            label.Dock = DockStyle.Fill;
+            label.AutoEllipsis = true;
+            label.TextAlign = ContentAlignment.MiddleLeft;
+            label.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            label.ForeColor = textColor;
+            label.Margin = Padding.Empty;
         }
 
-        private void AddDetail(Control parent, Label label, int y)
+        private void AddAction(TableLayoutPanel table, Button button, Color color, int row)
         {
-            label.Location = new Point(8, y);
-            label.AutoSize = true;
-            label.Font = new Font("Segoe UI", 10, FontStyle.Bold);
-            label.ForeColor = Color.White;
-            parent.Controls.Add(label);
+            StyleButton(button, color);
+            button.Dock = DockStyle.Fill;
+            button.Margin = new Padding(3, 4, 3, 4);
+            table.Controls.Add(button, 0, row);
         }
 
-        private Button MakeButton(string text, Color color, int width)
+        private Button MakeButton(string caption, Color color)
         {
-            var b = new Button { Text = text, Width = width, Height = 42 };
-            StyleButton(b, color);
-            return b;
+            var button = new Button { Text = caption };
+            StyleButton(button, color);
+            return button;
         }
 
-        private void StyleButton(Button b, Color color)
+        private void StyleButton(Button button, Color color)
         {
-            b.BackColor = color;
-            b.ForeColor = Color.White;
-            b.FlatStyle = FlatStyle.Flat;
-            b.FlatAppearance.BorderColor = Color.FromArgb(115, 105, 220);
-            b.FlatAppearance.BorderSize = 1;
-            b.Font = new Font("Segoe UI", 9, FontStyle.Bold);
-            b.Cursor = Cursors.Hand;
-            b.Margin = new Padding(4, 4, 4, 7);
+            button.BackColor = color;
+            button.ForeColor = Color.White;
+            button.FlatStyle = FlatStyle.Flat;
+            button.FlatAppearance.BorderColor = Color.FromArgb(87, 103, 160);
+            button.FlatAppearance.BorderSize = 1;
+            button.FlatAppearance.MouseOverBackColor = ControlPaint.Light(color, 0.12f);
+            button.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            button.Cursor = Cursors.Hand;
+            button.UseVisualStyleBackColor = false;
         }
 
-        private Button StyledAction(Button b, Color color, int height)
+        private void ScrollTo(Control target)
         {
-            b.Width = 390;
-            b.Height = height;
-            StyleButton(b, color);
-            return b;
+            if (target == null || mainViewport == null) return;
+            mainViewport.ScrollControlIntoView(target);
+            SetStatus("Opened " + target.AccessibleName + ".");
         }
 
         private void BrowseAdb(object sender, EventArgs e)
         {
             using (var dialog = new OpenFileDialog { Title = "Select official Android platform-tools adb.exe", Filter = "ADB executable (adb.exe)|adb.exe|Executable files (*.exe)|*.exe" })
-                if (dialog.ShowDialog(this) == DialogResult.OK) adbPath.Text = dialog.FileName;
+            {
+                if (dialog.ShowDialog(this) == DialogResult.OK)
+                {
+                    adbPath.Text = dialog.FileName;
+                    AppendLog("ADB path selected: " + dialog.FileName);
+                    UpdateSelection();
+                }
+            }
         }
 
         private async Task ScanDevices()
         {
-            if (!File.Exists(adbPath.Text)) { SetStatus("Select a valid adb.exe first."); return; }
+            if (!File.Exists(adbPath.Text)) { SetStatus("Select a valid adb.exe first. USB inventory works without it."); return; }
             scanButton.Enabled = false;
             try
             {
                 SetStatus("Scanning ADB devices...");
                 detected = await Task.Run(() => new AndroidDeviceService(new AdbCommandRunner(adbPath.Text)).ListDevices());
                 devices.Items.Clear();
-                foreach (var d in detected) devices.Items.Add(d.Serial + " | " + d.State + " | " + (String.IsNullOrWhiteSpace(d.Model) ? "Model unavailable" : d.Model));
+                foreach (var d in detected)
+                    devices.Items.Add(d.Serial + " | " + d.State + " | " + (String.IsNullOrWhiteSpace(d.Model) ? "Model unavailable" : d.Model));
                 AppendLog("ADB scan complete. Devices found: " + detected.Count);
-                SetStatus(detected.Count == 0 ? "No ADB interface detected. Try Inspect Windows USB for other USB modes." : "Select a device, then identify it and run safety checks.");
+                SetStatus(detected.Count == 0 ? "No ADB interface detected. Use Inspect Windows USB for other connection modes." : "Select a device, then identify it and run safety checks.");
+                if (devices.Items.Count > 0) devices.SelectedIndex = 0;
                 UpdateSelection();
             }
             catch (Exception ex) { SetStatus("ADB scan failed: " + ex.Message); AppendLog(ex.ToString()); }
@@ -275,20 +380,20 @@ namespace LenzMobile.Desktop
                 SetStatus("Reading Windows USB Plug-and-Play inventory...");
                 lastUsbInventory = await Task.Run(() => new UsbDeviceScanner().ListUsbInterfaces());
                 exportReportButton.Enabled = lastUsbInventory.Count > 0;
-                AppendLog("Windows USB interfaces: " + lastUsbInventory.Count);
+                AppendLog("Windows USB interfaces found: " + lastUsbInventory.Count);
                 foreach (var item in lastUsbInventory)
                 {
                     AppendLog(item.ToString());
-                    if (!String.IsNullOrWhiteSpace(item.DeviceId)) AppendLog("ID: " + item.DeviceId);
+                    if (!String.IsNullOrWhiteSpace(item.DeviceId)) AppendLog("Hardware ID: " + item.DeviceId);
                 }
-                SetStatus("USB inventory complete. Detection does not mean a reset method is supported.");
+                SetStatus("USB inventory complete. A detected interface does not prove reset support.");
             }
             catch (Exception ex) { SetStatus("USB inspection failed: " + ex.Message); AppendLog(ex.ToString()); }
         }
 
         private async Task ScanFastboot()
         {
-            if (!File.Exists(adbPath.Text)) { SetStatus("Browse to adb.exe first."); return; }
+            if (!File.Exists(adbPath.Text)) { SetStatus("Select the platform-tools folder using Browse adb.exe first."); return; }
             string fastboot = Path.Combine(Path.GetDirectoryName(adbPath.Text), "fastboot.exe");
             if (!File.Exists(fastboot)) { SetStatus("fastboot.exe was not found beside adb.exe."); return; }
             try
@@ -304,7 +409,7 @@ namespace LenzMobile.Desktop
 
         private async Task IdentifySelected()
         {
-            if (devices.SelectedIndex < 0) return;
+            if (devices.SelectedIndex < 0 || devices.SelectedIndex >= detected.Count) return;
             var selected = detected[devices.SelectedIndex];
             if (!selected.IsAuthorized) { SetStatus("Device is not ADB-authorized. Identification is limited to USB fingerprints."); return; }
             identifyButton.Enabled = false;
@@ -316,7 +421,7 @@ namespace LenzMobile.Desktop
                 deviceMode.Text = "USB Mode :  ADB authorized";
                 deviceState.Text = "Status       :  " + full.State;
                 AppendLog("Identified " + full.Manufacturer + " " + full.Model + " (" + full.Product + ")");
-                SetStatus("Device identity read from Android system properties. Verify the physical model before any service action.");
+                SetStatus("Device information read. Confirm the physical model before any service action.");
             }
             catch (Exception ex) { SetStatus("Identification failed: " + ex.Message); AppendLog(ex.ToString()); }
             finally { UpdateSelection(); }
@@ -324,36 +429,36 @@ namespace LenzMobile.Desktop
 
         private void RunSafetyChecks()
         {
-            if (devices.SelectedIndex < 0)
+            if (devices.SelectedIndex < 0 || devices.SelectedIndex >= detected.Count)
             {
-                SetStatus("No ADB device selected. Inspect USB to collect a hardware fingerprint first.");
+                SetStatus("No ADB device selected. Inspect Windows USB to collect a hardware fingerprint.");
                 AppendLog("Safety check blocked: no selected ADB device.");
                 return;
             }
             var d = detected[devices.SelectedIndex];
             bool authorized = d.IsAuthorized;
             bool modelKnown = !String.IsNullOrWhiteSpace(d.Model);
-            AppendLog("SAFETY CHECK — device selected: " + d.Serial);
+            AppendLog("SAFETY CHECK — " + d.Serial);
             AppendLog("ADB authorization: " + (authorized ? "PASS" : "NOT AUTHORIZED"));
             AppendLog("Model reported by ADB: " + (modelKnown ? d.Model : "NOT AVAILABLE"));
-            AppendLog("Owner permission and physical model confirmation must be checked by the technician.");
-            AppendLog("Reset adapter validation: NOT AVAILABLE in this build.");
-            SetStatus(authorized && modelKnown ? "Preflight partial: ADB authorized and model reported. Reset remains disabled pending verified procedure." : "Preflight incomplete. Resolve device authorization and exact model identification first.");
+            AppendLog("Ownership, physical model, backup and data-loss acceptance require owner confirmation.");
+            AppendLog("Exact-model reset adapter: NOT VALIDATED — wipe remains disabled.");
+            SetStatus(authorized && modelKnown ? "Partial preflight passed. No verified reset adapter is available." : "Preflight incomplete. Check authorization and model identification.");
         }
 
         private async Task RequestRecovery()
         {
-            if (devices.SelectedIndex < 0) return;
+            if (devices.SelectedIndex < 0 || devices.SelectedIndex >= detected.Count) return;
             var d = detected[devices.SelectedIndex];
             if (!d.IsAuthorized) return;
-            var answer = MessageBox.Show(this, "Request standard recovery reboot for this authorized device? This does NOT erase data. Continue only with owner permission.", "Confirm recovery reboot", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+            var answer = MessageBox.Show(this, "Request standard recovery reboot for this already-authorized device? This does NOT erase data. Continue only with owner permission.", "Confirm recovery reboot", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
             if (answer != DialogResult.Yes) return;
             recoveryButton.Enabled = false;
             try
             {
                 await Task.Run(() => new AndroidDeviceService(new AdbCommandRunner(adbPath.Text)).RebootToRecovery(d.Serial));
                 AppendLog("Recovery reboot requested. No wipe command was sent.");
-                SetStatus("Recovery reboot request sent. This build does not perform factory reset.");
+                SetStatus("Recovery reboot request sent. The owner must operate the official recovery menu.");
             }
             catch (Exception ex) { SetStatus("Recovery request failed: " + ex.Message); AppendLog(ex.ToString()); }
             finally { UpdateSelection(); }
@@ -373,6 +478,13 @@ namespace LenzMobile.Desktop
                 deviceMode.Text = "USB Mode :  ADB";
                 deviceState.Text = "Status       :  " + d.State;
             }
+            else
+            {
+                deviceBrand.Text = "Brand       :  Not identified";
+                deviceModel.Text = "Model       :  Not identified";
+                deviceMode.Text = "USB Mode :  Waiting for scan";
+                deviceState.Text = "Status       :  Not checked";
+            }
         }
 
         private void ExportUsbReport()
@@ -387,7 +499,7 @@ namespace LenzMobile.Desktop
                     AppendLog("USB report saved: " + dialog.FileName);
                     SetStatus("USB fingerprint report exported.");
                 }
-                catch (Exception ex) { SetStatus("Report export failed: " + ex.Message); }
+                catch (Exception ex) { SetStatus("Report export failed: " + ex.Message); AppendLog(ex.ToString()); }
             }
         }
 
@@ -396,7 +508,15 @@ namespace LenzMobile.Desktop
             AppendLog("=== BRAND COVERAGE / RESEARCH TARGETS ===");
             foreach (var item in DeviceSupportCatalog.GetCoverageRoadmap())
                 AppendLog(item.Brand + " | " + item.DeviceCategory + " | " + item.DetectionState);
-            SetStatus("Brand coverage list written to activity log. Exact-model support still requires validation.");
+            SetStatus("Brand coverage written to the activity log. Exact-model support requires separate validation.");
+        }
+
+        private void ShowSettings()
+        {
+            MessageBox.Show(this,
+                "LENZ-MOBILE settings\r\n\r\nADB executable: " + (String.IsNullOrWhiteSpace(adbPath.Text) ? "Not selected" : adbPath.Text) +
+                "\r\n\r\nThis build uses local Windows USB inventory and official Android platform-tools. It does not bypass device locks or anti-theft protection.",
+                "Settings", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private void SetStatus(string message) { status.Text = "●  " + message; }

@@ -46,7 +46,7 @@ namespace LenzMobile.Desktop
         public MainForm()
         {
             Text = "LENZ-MOBILE | Phone Service Workstation";
-            MinimumSize = new Size(900, 600);
+            MinimumSize = new Size(760, 480);
             Size = new Size(1180, 740);
             WindowState = FormWindowState.Maximized;
             StartPosition = FormStartPosition.CenterScreen;
@@ -62,7 +62,7 @@ namespace LenzMobile.Desktop
         private void BuildLayout()
         {
             var shell = new TableLayoutPanel { Dock = DockStyle.Fill, BackColor = bg, ColumnCount = 2, RowCount = 1, Margin = Padding.Empty, Padding = Padding.Empty };
-            shell.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 195));
+            shell.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 178));
             shell.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             shell.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             Controls.Add(shell);
@@ -70,16 +70,16 @@ namespace LenzMobile.Desktop
             var sidebar = BuildSidebar();
             shell.Controls.Add(sidebar, 0, 0);
 
-            mainViewport = new Panel { Dock = DockStyle.Fill, BackColor = bg, Padding = new Padding(14, 8, 14, 8), AutoScroll = false };
+            mainViewport = new Panel { Dock = DockStyle.Fill, BackColor = bg, Padding = new Padding(10, 6, 10, 6), AutoScroll = true };
             shell.Controls.Add(mainViewport, 1, 0);
 
-            var content = new TableLayoutPanel { Dock = DockStyle.Fill, AutoSize = false, BackColor = bg, ColumnCount = 1, RowCount = 4, Margin = Padding.Empty, Padding = Padding.Empty };
+            var content = new TableLayoutPanel { Dock = DockStyle.Top, Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, AutoSize = false, BackColor = bg, ColumnCount = 1, RowCount = 4, Margin = Padding.Empty, Padding = Padding.Empty, MinimumSize = new Size(0, 680) };
             content.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             content.RowStyles.Add(new RowStyle(SizeType.Absolute, 68));
             content.RowStyles.Add(new RowStyle(SizeType.Absolute, 66));
             content.RowStyles.Add(new RowStyle(SizeType.Percent, 56));
             content.RowStyles.Add(new RowStyle(SizeType.Percent, 44));
-            mainViewport.Controls.Add(content);
+            mainViewport.Controls.Add(content);\n            Action resizeContent = delegate { content.Width = Math.Max(0, mainViewport.ClientSize.Width); content.Height = Math.Max(680, mainViewport.ClientSize.Height); mainViewport.AutoScrollMinSize = new Size(0, content.Height); };\n            mainViewport.Resize += (s, e) => resizeContent();\n            resizeContent();
 
             content.Controls.Add(BuildHeader(), 0, 0);
             content.Controls.Add(BuildAdbPicker(), 0, 1);
@@ -103,7 +103,7 @@ namespace LenzMobile.Desktop
             side.RowStyles.Add(new RowStyle(SizeType.Absolute, 62));
             side.RowStyles.Add(new RowStyle(SizeType.Absolute, 32));
             side.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-            side.RowStyles.Add(new RowStyle(SizeType.Absolute, 150));
+            side.RowStyles.Add(new RowStyle(SizeType.Absolute, 132));
 
             var brand = new Label { Text = "◈ LENZ-MOBILE", Dock = DockStyle.Fill, ForeColor = Color.FromArgb(70, 210, 255), Font = new Font("Segoe UI", 16, FontStyle.Bold), TextAlign = ContentAlignment.MiddleCenter };
             side.Controls.Add(brand, 0, 0);
@@ -130,11 +130,11 @@ namespace LenzMobile.Desktop
 
         private void AddNav(FlowLayoutPanel nav, string caption, Action action)
         {
-            var button = new Button { Text = caption, Width = 176, Height = 42, TextAlign = ContentAlignment.MiddleLeft, Padding = new Padding(10, 0, 0, 0), BackColor = sidebarColor, ForeColor = textColor, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 9.5F, FontStyle.Bold), Cursor = Cursors.Hand, Margin = new Padding(0, 3, 0, 3) };
+            var button = new Button { Text = caption, Width = 145, Height = 42, TextAlign = ContentAlignment.MiddleLeft, Padding = new Padding(10, 0, 0, 0), BackColor = sidebarColor, ForeColor = textColor, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 9.5F, FontStyle.Bold), Cursor = Cursors.Hand, Margin = new Padding(0, 3, 0, 3), Anchor = AnchorStyles.Left | AnchorStyles.Right };
             button.FlatAppearance.BorderSize = 0;
             button.FlatAppearance.MouseOverBackColor = Color.FromArgb(38, 35, 85);
             button.Click += (s, e) => action();
-            nav.Controls.Add(button);
+            nav.Controls.Add(button);\n            nav.Resize += (s, e) => button.Width = Math.Max(100, nav.ClientSize.Width - button.Margin.Horizontal - 4);
         }
 
         private Control BuildHeader()
@@ -172,7 +172,7 @@ namespace LenzMobile.Desktop
 
         private Control BuildMainRow()
         {
-            var row = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, BackColor = bg, Padding = new Padding(0, 5, 0, 5), Margin = Padding.Empty };
+            var row = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, BackColor = bg, Padding = new Padding(0, 4, 0, 4), Margin = Padding.Empty };
             row.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
             row.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
 

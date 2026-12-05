@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{A22C2B37-4B5B-47C9-AC30-80B9E34E6201}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <RootNamespace>LenzMobile.Android</RootNamespace>
+    <AssemblyName>LenzMobile.Android</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <LangVersion>7.3</LangVersion>
+    <FileAlignment>512</FileAlignment>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="AdbCommandRunner.cs" />
+    <Compile Include="AndroidDevice.cs" />
+    <Compile Include="AndroidDeviceService.cs" />
+    <Compile Include="FactoryResetGuide.cs" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

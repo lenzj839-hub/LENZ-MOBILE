@@ -18,14 +18,14 @@ The 32-bit Windows target is a first-class requirement.
 
 ## Current implementation
 
-- Windows Forms desktop shell targeting .NET Framework 4.8 x86, with ADB path selection, USB device scanning, device-state display, and a laptop-confirmed recovery reboot request for already-authorized ADB devices.
+- Windows Forms desktop shell targeting .NET Framework 4.8 x86, with ADB/fastboot tool selection, USB and device scanning, diagnostics, guided recovery, and an owner-confirmed Fastboot wipe route restricted to devices whose bootloader is already positively reported as unlocked.
 - Security library foundation: PBKDF2-SHA256 password hashing and in-memory sessions.
 - USB inventory and conservative family hints for Android, Bontel feature phones, generic feature-phone/modem, Nokia/HMD, MediaTek, Qualcomm, Apple, serial, and unknown interfaces. Detection hints do not prove reset capability.
 - Exact-match verified device capability registry; unknown or unverified models are not treated as reset-supported.
 - A reset preflight checklist covering ownership, exact model, backup/data-loss acceptance, prior Google account readiness, battery/power, USB connection, verified model procedure, and understanding of consequences.
 - Comprehensive reset preparation and troubleshooting guidance in [RESET_TROUBLESHOOTING.md](docs/RESET_TROUBLESHOOTING.md).
 
-**Current limitation:** The Android code can inspect authorized ADB devices and request entry to standard recovery. The owner must still confirm the wipe in the phone's official recovery interface. The preflight checklist is a readiness gate only; it does not wipe data. No Bontel or other feature-phone reset profile is currently verified.
+**Current limitation:** The standard ADB recovery route only requests entry to official recovery; the owner performs the wipe on the phone. A separate laptop-side `fastboot -w` route is implemented only for a single positively identified Fastboot device whose bootloader is already unlocked, after exact identity re-checks and explicit owner/data-loss confirmation. This route is not available to most ordinary locked-bootloader phones, is not a Samsung Download Mode/Odin procedure, and does not remove FRP. No Bontel or other feature-phone reset profile is currently verified. Code and CI tests do not replace physical validation on each exact model.
 
 ## Safety boundaries
 

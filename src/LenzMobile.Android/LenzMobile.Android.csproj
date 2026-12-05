@@ -21,6 +21,7 @@
     <Reference Include="System" />
     <Reference Include="System.Core" />
     <Reference Include="System.Management" />
+    <Reference Include="System.Web.Extensions" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="AdbCommandRunner.cs" />
@@ -29,6 +30,7 @@
     <Compile Include="FactoryResetGuide.cs" />
     <Compile Include="ResetPreflightChecklist.cs" />
     <Compile Include="UsbDeviceScanner.cs" />
+    <Compile Include="UsbFingerprintReport.cs" />
     <Compile Include="FastbootDeviceService.cs" />
     <Compile Include="UsbDeviceClassifier.cs" />
     <Compile Include="DeviceCapabilityProfileRegistry.cs" />

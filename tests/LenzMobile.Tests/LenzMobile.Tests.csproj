@@ -17,7 +17,7 @@
     <Reference Include="System" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\LenzMobile.Android\LenzMobile.Android.csproj">
+    <ProjectReference Include="..\..\src\LenzMobile.Android\LenzMobile.Android.csproj">
       <Project>{A22C2B37-4B5B-47C9-AC30-80B9E34E6201}</Project>
       <Name>LenzMobile.Android</Name>
     </ProjectReference>

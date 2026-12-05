@@ -236,6 +236,36 @@ namespace LenzMobile.Desktop
             finally { UpdateSelection(); }
         }
 
+        private void ExportUsbReport()
+        {
+            if (lastUsbInventory == null || lastUsbInventory.Count == 0)
+            {
+                SetStatus("Inspect Windows USB first so there is data to export.");
+                return;
+            }
+
+            using (var dialog = new SaveFileDialog
+            {
+                Title = "Save LENZ-MOBILE USB fingerprint report",
+                Filter = "JSON report (*.json)|*.json",
+                FileName = "lenz-mobile-usb-report.json"
+            })
+            {
+                if (dialog.ShowDialog(this) != DialogResult.OK) return;
+                try
+                {
+                    UsbFingerprintReport.SaveJson(dialog.FileName, lastUsbInventory);
+                    AppendLog("USB fingerprint report saved: " + dialog.FileName);
+                    SetStatus("Report saved. Review it before sharing because device names may contain identifying text.");
+                }
+                catch (Exception ex)
+                {
+                    SetStatus("Report export failed: " + ex.Message);
+                    AppendLog(ex.ToString());
+                }
+            }
+        }
+
         private void ShowBrandCoverage()
         {
             AppendLog("=== DEVICE BRAND COVERAGE ROADMAP ===");

@@ -9,11 +9,13 @@ namespace LenzMobile.Android
         public string Name { get; set; }
         public string DeviceId { get; set; }
         public string Status { get; set; }
+        public UsbDeviceClassification Classification { get { return UsbDeviceClassifier.Classify(Name, DeviceId); } }
 
         public override string ToString()
         {
             return (string.IsNullOrWhiteSpace(Name) ? "USB device" : Name) +
-                " | " + (string.IsNullOrWhiteSpace(Status) ? "Unknown status" : Status);
+                " | " + (string.IsNullOrWhiteSpace(Status) ? "Unknown status" : Status) +
+                " | " + Classification;
         }
     }
 

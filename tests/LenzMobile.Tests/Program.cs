@@ -23,6 +23,7 @@ namespace LenzMobile.Tests
             Run("Execution calls exact registered adapter and verifies result", TestVerifiedAdapterExecution);
             Run("Execution rejects authorization for a different identity object", TestDifferentIdentityBlocked);
             Run("Recovery guide clearly states no wipe was sent", TestRecoveryGuideDoesNotClaimWipe);
+            Run("Forgot-password guide explains unauthorized ADB limits and FRP", TestForgotPasswordGuide);
 
             Console.WriteLine();
             Console.WriteLine("RESULT: " + passed + " passed; " + failed + " failed.");
@@ -153,6 +154,17 @@ namespace LenzMobile.Tests
             try { new FactoryResetGuide().GetRecoveryInstructions(new AndroidDevice { State = "unauthorized" }); }
             catch (InvalidOperationException) { rejected = true; }
             Assert(rejected, "Guide must reject an unauthorized device.");
+        }
+
+        private static void TestForgotPasswordGuide()
+        {
+            var device = new AndroidDevice { Serial = "LOCKED-DEVICE", State = "unauthorized",
+                Manufacturer = "Samsung", Model = "SM-A125F" };
+            string guide = new FactoryResetGuide().GetLockedDeviceInstructions(device);
+            Assert(guide.Contains("ADB commands when USB debugging was not enabled"), "Guide must explain why a locked phone blocks ADB.");
+            Assert(guide.Contains("does not unlock the phone"), "Guide must not imply a lock bypass.");
+            Assert(guide.Contains("Google account previously synced"), "Guide must warn about the previously synced Google account.");
+            Assert(guide.Contains("no reset command was sent"), "Guidance must not claim a wipe happened.");
         }
 
         private static void TestDifferentIdentityBlocked()

@@ -46,7 +46,7 @@ namespace LenzMobile.Desktop
         public MainForm()
         {
             Text = "LENZ-MOBILE | Phone Service Workstation";
-            MinimumSize = new Size(760, 480);
+            MinimumSize = new Size(700, 420);
             Size = new Size(1180, 740);
             WindowState = FormWindowState.Maximized;
             StartPosition = FormStartPosition.CenterScreen;
@@ -80,7 +80,8 @@ namespace LenzMobile.Desktop
             content.RowStyles.Add(new RowStyle(SizeType.Percent, 56));
             content.RowStyles.Add(new RowStyle(SizeType.Percent, 44));
             mainViewport.Controls.Add(content);
-            Action resizeContent = delegate { content.Width = Math.Max(0, mainViewport.ClientSize.Width); content.Height = Math.Max(680, mainViewport.ClientSize.Height); mainViewport.AutoScrollMinSize = new Size(0, content.Height); };\n            mainViewport.Resize += (s, e) => resizeContent();
+            Action resizeContent = delegate { content.Width = Math.Max(0, mainViewport.ClientSize.Width); content.Height = Math.Max(680, mainViewport.ClientSize.Height); mainViewport.AutoScrollMinSize = new Size(0, content.Height); };
+            mainViewport.Resize += (s, e) => resizeContent();
             resizeContent();
 
             content.Controls.Add(BuildHeader(), 0, 0);
@@ -276,8 +277,8 @@ namespace LenzMobile.Desktop
             logSection.Margin = new Padding(7, 0, 0, 0);
             log.Multiline = true;
             log.ReadOnly = true;
-            log.WordWrap = false;
-            log.ScrollBars = ScrollBars.Both;
+            log.WordWrap = true;
+            log.ScrollBars = ScrollBars.Vertical;
             log.Dock = DockStyle.Fill;
             log.BackColor = Color.FromArgb(5, 8, 21);
             log.ForeColor = Color.FromArgb(155, 230, 185);

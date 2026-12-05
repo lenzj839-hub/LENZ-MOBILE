@@ -180,6 +180,7 @@ namespace LenzMobile.Desktop
                 {
                     // Log the interface description and status. Device IDs can contain long hardware identifiers.
                     AppendLog(item.ToString());
+                    if (!string.IsNullOrWhiteSpace(item.DeviceId)) AppendLog("Hardware ID: " + item.DeviceId);
                 }
                 SetStatus("USB inventory complete. This is hardware detection only; it does not prove a phone supports reset.");
             }

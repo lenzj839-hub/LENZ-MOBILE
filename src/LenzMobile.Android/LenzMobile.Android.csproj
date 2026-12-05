@@ -30,6 +30,7 @@
     <Compile Include="UsbDeviceScanner.cs" />
     <Compile Include="FastbootDeviceService.cs" />
     <Compile Include="UsbDeviceClassifier.cs" />
+    <Compile Include="DeviceCapabilityProfileRegistry.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

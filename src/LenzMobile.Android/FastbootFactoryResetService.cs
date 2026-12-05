@@ -25,6 +25,7 @@ namespace LenzMobile.Android
     public sealed class FastbootResetResult
     {
         public bool CommandAccepted { get; internal set; }
+        public bool RebootCommandAccepted { get; internal set; }
         public string Message { get; internal set; }
     }
 
@@ -77,11 +78,28 @@ namespace LenzMobile.Android
                 throw new InvalidOperationException("Fastboot identity or unlock state changed. No wipe command was sent.");
 
             string output = Run("-s " + confirmedSerial + " -w", 120000);
-            return new FastbootResetResult
+            try
             {
-                CommandAccepted = true,
-                Message = "Fastboot accepted the standard -w userdata/cache wipe command. This does not prove every partition was erased or remove Google FRP. Device-specific post-reset checks are still required. " + output.Trim()
-            };
+                // Reboot only after the wipe command exits successfully. If reboot fails,
+                // preserve the truthful result: the wipe command was accepted, but the
+                // device may still be sitting in Fastboot and needs manual handling.
+                string rebootOutput = Run("-s " + confirmedSerial + " reboot", 30000);
+                return new FastbootResetResult
+                {
+                    CommandAccepted = true,
+                    RebootCommandAccepted = true,
+                    Message = "Fastboot accepted the standard -w userdata/cache wipe command and accepted the reboot request. This does not prove every partition was erased or remove Google FRP. Confirm that the phone starts and the owner completes setup. " + output.Trim() + " " + rebootOutput.Trim()
+                };
+            }
+            catch (Exception rebootError)
+            {
+                return new FastbootResetResult
+                {
+                    CommandAccepted = true,
+                    RebootCommandAccepted = false,
+                    Message = "Fastboot accepted the standard -w userdata/cache wipe command, but the automatic reboot request failed. The phone may still be in Fastboot; inspect it and use the normal on-device reboot option. Do not repeat the wipe without checking the device. This does not prove every partition was erased or remove Google FRP. Reboot error: " + rebootError.Message + " " + output.Trim()
+                };
+            }
         }
 
         private string Run(string arguments, int timeout)

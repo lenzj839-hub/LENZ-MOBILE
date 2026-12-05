@@ -8,24 +8,27 @@
 - [ ] Add persistent local account store and complete login service.
 - [ ] Add solution/project files, reproducible build, and unit tests.
 
-## Phase 1 — Android connection and reset preparation
+## Phase 1 — Device connection and reset preparation
 
 - [x] Add ADB command runner with process timeout.
 - [x] List connected ADB devices and distinguish authorized/unauthorized/offline states.
 - [x] Read basic model, manufacturer, and product properties for authorized devices.
 - [x] Request reboot into standard Android recovery.
 - [x] Document safe manual factory-reset confirmation and FRP warning.
-- [x] Add initial Windows USB inventory and conservative family hints (detection only).
-- [ ] Add supported-model capability profiles and driver diagnostics for Android and Kenyan feature phones.
-- [ ] Add explicit pre-reset confirmation UI and device identity re-check.
+- [x] Add Windows USB inventory and conservative family hints, including Bontel.
+- [x] Add exact-match verified device capability registry.
+- [x] Add reusable reset safety preflight checklist.
+- [x] Add comprehensive connection and reset troubleshooting guide.
+- [ ] Add automated tests for USB classification and preflight evaluation.
 
 ## Phase 2 — Factory reset workflow (primary milestone)
 
-- [ ] Build Windows desktop UI for device selection and reset preparation.
-- [ ] Implement backup, battery, ownership, and Google-account preflight checklist.
-- [ ] Add manufacturer/model-specific supported recovery guidance for Android smartphones.
-- [ ] Add manufacturer-approved service/reset profiles for supported keypad/feature phones (Nokia/HMD, itel, Tecno, and other common models).
-- [ ] Request recovery reboot only after explicit confirmation.
+- [ ] Integrate preflight checklist into the desktop UI with clear blockers.
+- [ ] Re-check selected device identity immediately before any supported action.
+- [ ] Add manufacturer/model-specific supported recovery guidance for Android phones.
+- [ ] Verify official laptop-driven reset support for individual Bontel, Nokia/HMD, itel, Tecno, and other keypad-phone models.
+- [ ] Add only manufacturer-approved feature-phone service profiles, validated on real hardware.
+- [ ] Add supported recovery workflow for each verified model; require explicit owner confirmation.
 - [ ] Detect reconnection and verify observable post-reset state.
 - [ ] Report success only when verified; otherwise show inconclusive/failure.
 

@@ -421,8 +421,28 @@ namespace LenzMobile.Desktop
                 SetStatus("Checking Fastboot USB mode...");
                 var found = await Task.Run(() => new FastbootDeviceService(fastboot).ListDevices());
                 AppendLog("Fastboot devices found: " + found.Count);
-                foreach (var d in found) AppendLog("Fastboot: " + d.Serial + " | " + d.Details);
-                SetStatus(found.Count == 0 ? "No Fastboot device detected." : "Fastboot detected. Inspection only; no unlock or wipe command is sent.");
+                var resetService = new FastbootFactoryResetService(fastboot);
+                var availability = new ResetAvailabilityService();
+                foreach (var d in found)
+                {
+                    AppendLog("Fastboot: " + d.Serial + " | " + d.Details);
+                    try
+                    {
+                        var preflight = await Task.Run(() => resetService.Inspect(d.Serial));
+                        var assessment = availability.CheckFastboot(preflight);
+                        AppendLog("FASTBOOT RESET READINESS: " + assessment.Availability +
+                            " | product " + preflight.Product + " | bootloader unlocked: " + preflight.BootloaderUnlocked);
+                        AppendLog(assessment.Summary);
+                        AppendLog("NEXT STEP: " + assessment.NextStep);
+                    }
+                    catch (Exception preflightError)
+                    {
+                        AppendLog("FASTBOOT RESET NOT READY: " + preflightError.Message);
+                        AppendLog("No wipe command was sent during readiness inspection.");
+                    }
+                }
+                SetStatus(found.Count == 0 ? "No Fastboot device detected." :
+                    "Fastboot inspection complete. Check the log for reset readiness; no wipe was sent.");
             }
             catch (Exception ex) { SetStatus("Fastboot scan failed: " + ex.Message); AppendLog(ex.ToString()); }
         }

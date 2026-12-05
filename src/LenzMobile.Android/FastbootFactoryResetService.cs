@@ -39,9 +39,9 @@ namespace LenzMobile.Android
             ValidateSerial(serial);
             string unlocked = Run("-s " + serial + " getvar unlocked", 15000);
             string product = Run("-s " + serial + " getvar product", 15000);
-            if (!Regex.IsMatch(unlocked, @"(?im)^\\s*(?:\\(bootloader\\)\\s*)?unlocked:\\s*yes\\s*$"))
+            if (!Regex.IsMatch(unlocked, @"(?im)^\s*(?:\(bootloader\)\s*)?unlocked:\s*yes\s*$"))
                 throw new InvalidOperationException("Bootloader unlock state was not positively reported as unlocked. No wipe command was sent.");
-            Match match = Regex.Match(product, @"(?im)^\\s*(?:\\(bootloader\\)\\s*)?product:\\s*(\\S+)\\s*$");
+            Match match = Regex.Match(product, @"(?im)^\s*(?:\(bootloader\)\s*)?product:\s*(\S+)\s*$");
             if (!match.Success)
                 throw new InvalidOperationException("Fastboot did not report an exact product identifier. No wipe command was sent.");
 

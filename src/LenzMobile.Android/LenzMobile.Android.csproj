@@ -33,6 +33,8 @@
     <Compile Include="UsbDeviceClassifier.cs" />
     <Compile Include="DeviceCapabilityProfileRegistry.cs" />
     <Compile Include="UniversalResetCoordinator.cs" />
+    <Compile Include="DeviceTransportAbstractions.cs" />
+    <Compile Include="DeviceSupportCatalog.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

@@ -25,4 +25,4 @@ USB connection does not guarantee that every phone can be reset by the same comm
 
 ## Current implementation status
 
-The Android library currently contains ADB device discovery, authorized-device inspection, and a request to reboot an authorized device into recovery. It does not yet include the Windows desktop interface, a complete USB-driver detection layer, universal recovery/fastboot support, or an automated data-wipe implementation. The reset confirmation and wipe step remain to be implemented safely per supported device.
+The Android library currently contains Windows Plug-and-Play USB inventory inspection, ADB device discovery, authorized-device inspection, and a request to reboot an authorized device into recovery. It does not yet include the Windows desktop interface, a complete USB-driver detection layer, universal recovery/fastboot support, or an automated data-wipe implementation. The reset confirmation and wipe step remain to be implemented safely per supported device.

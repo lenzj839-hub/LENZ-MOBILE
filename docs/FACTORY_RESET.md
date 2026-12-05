@@ -27,6 +27,14 @@ The LenzMobile.Android library provides:
 
 See RESET_TROUBLESHOOTING.md for cable, driver, USB state, Android, Bontel, feature-phone, and post-reset guidance.
 
+## Forgotten screen password (ADB not authorized)
+
+A locked phone commonly appears as `unauthorized` or is absent from ADB. If USB debugging was not enabled and this computer was not authorized before the lockout, Android does not permit LENZ-MOBILE to send an ADB recovery command. Connecting a USB cable does not grant that permission.
+
+The desktop app now allows the operator to open a dedicated forgotten-password guide for an unauthorized ADB device. It explains the official owner-operated recovery route, requires exact-model manufacturer instructions for physical recovery keys, warns about permanent data loss and the previously synced Google account/FRP, and records that no reset command was sent. It does not unlock the screen or erase data.
+
+**Important product constraint:** a universal laptop-only reset of arbitrary locked Android phones is not technically available through standard ADB. A model-specific, manufacturer-documented service interface may exist for some devices, but it must be independently validated and must not defeat screen-lock or anti-theft protections. Otherwise the owner must use the official on-device recovery process or an authorized service centre.
+
 ## Why the wipe is not automated universally
 
 Android recovery and service methods vary by manufacturer, exact model, firmware, bootloader state, and security configuration. ADB authorization does not create a universal factory-reset API. Feature phones may expose no USB service interface at all. LENZ-MOBILE must never infer a destructive method from a brand name or chipset ID.

@@ -31,6 +31,31 @@ namespace LenzMobile.Android
                 "LENZ-MOBILE only requested a standard recovery reboot. It did NOT erase data and cannot bypass screen locks, Google FRP, or other anti-theft protections. The owner performs and confirms the wipe on the phone. A recovery reboot or USB disconnect is not proof of a completed reset.";
         }
 
+        /// <summary>
+        /// Explains the supported owner-operated path when the phone is locked and ADB
+        /// is not authorized. This method is informational and sends no device command.
+        /// </summary>
+        public string GetLockedDeviceInstructions(AndroidDevice device)
+        {
+            string manufacturer = device == null ? "Unknown" : Safe(device.Manufacturer);
+            string model = device == null ? "Unknown" : Safe(device.Model);
+            string state = device == null ? "Not detected" : Safe(device.State);
+
+            return
+                "LENZ-MOBILE — FORGOT SCREEN PASSWORD\r\n\r\n" +
+                "DEVICE: " + manufacturer + " " + model + "\r\n" +
+                "USB / ADB STATE: " + state + "\r\n\r\n" +
+                "WHY THE LAPTOP CANNOT START THE WIPE YET\r\n" +
+                "Android blocks ADB commands when USB debugging was not enabled and this computer was not authorized before the phone became locked. A USB cable alone does not grant reset permission. LENZ-MOBILE will not bypass the screen lock or force an undocumented service command.\r\n\r\n" +
+                "SUPPORTED OWNER RESET PATH\r\n" +
+                "1. Confirm the exact model from the phone label, box, or manufacturer records. The USB name may not identify the exact model.\r\n" +
+                "2. On the manufacturer's official support site, find the recovery-mode instructions for that exact model and firmware. Use only its documented physical-button procedure; do not guess key combinations.\r\n" +
+                "3. The owner may need to use the phone's physical buttons to enter official recovery, then select Wipe data/factory reset and confirm on the device. Some models require an authorized service centre.\r\n" +
+                "4. Before wiping, make sure the owner understands that local data will be erased and knows the Google account previously synced to the phone. Factory Reset Protection (FRP) may require that account after reset.\r\n\r\n" +
+                "LENZ-MOBILE STATUS\r\n" +
+                "No reset command was sent. This guidance does not unlock the phone, erase data, or bypass Google FRP. Laptop-only reset is unavailable unless the exact model exposes a documented and verified authorized service route.";
+        }
+
         private static string Safe(string value)
         {
             return string.IsNullOrWhiteSpace(value) ? "Not reported" : value.Trim();

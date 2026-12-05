@@ -368,8 +368,13 @@ namespace LenzMobile.Desktop
                 detected = await Task.Run(() => new AndroidDeviceService(new AdbCommandRunner(adbPath.Text)).ListDevices());
                 devices.Items.Clear();
                 foreach (var d in detected)
-                    devices.Items.Add(d.Serial + " | " + d.State + " | " + (String.IsNullOrWhiteSpace(d.Model) ? "Model unavailable" : d.Model));
-                AppendLog("ADB scan complete. Devices found: " + detected.Count);
+                {
+                    string maker = String.IsNullOrWhiteSpace(d.Manufacturer) ? "Manufacturer unknown" : d.Manufacturer;
+                    string model = String.IsNullOrWhiteSpace(d.Model) ? "Model unavailable" : d.Model;
+                    devices.Items.Add(d.Serial + " | " + d.State + " | " + maker + " " + model);
+                    AppendLog("ADB device: " + maker + " | " + model + " | " + d.State);
+                }
+                AppendLog("Manufacturer-neutral ADB scan complete. Devices found: " + detected.Count);
                 SetStatus(detected.Count == 0 ? "No ADB interface detected. Use Inspect Windows USB for other connection modes." : "Select a device, then identify it and run safety checks.");
                 if (devices.Items.Count > 0) devices.SelectedIndex = 0;
                 UpdateSelection();

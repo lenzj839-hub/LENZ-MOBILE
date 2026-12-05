@@ -22,6 +22,7 @@
     <Compile Include="AndroidDeviceService.cs" />
     <Compile Include="FactoryResetGuide.cs" />
     <Compile Include="UsbDeviceScanner.cs" />
+    <Compile Include="FastbootDeviceService.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

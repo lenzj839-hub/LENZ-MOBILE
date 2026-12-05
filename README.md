@@ -19,6 +19,7 @@ The application must detect host architecture and select compatible components. 
 - Initial Windows Forms desktop shell targeting .NET Framework 4.8 x86, with ADB path selection, USB device scanning, device-state display, and a laptop-confirmed recovery reboot request for already-authorized ADB devices. See [Desktop app build notes](docs/DESKTOP_APP.md).
 
 - .NET Framework 4.8 security library foundation: PBKDF2-SHA256 password hashing and in-memory sessions.
+- USB inventory and conservative family hints for Android, possible feature-phone/modem, Nokia/HMD, MediaTek, Qualcomm, Apple, serial, and unknown interfaces. These hints do not prove reset capability.
 - Android ADB provider foundation: connected-device listing, authorization-state detection, basic model/manufacturer inspection, and request to reboot into standard recovery.
 - Factory-reset safety guide: backup warning, Google-account/FRP warning, and manual recovery-menu instructions.
 
@@ -42,7 +43,7 @@ LENZ-MOBILE is for devices the user owns or is explicitly authorized to service.
 4. Add supported iPhone diagnostics and manufacturer-supported recovery guidance.
 5. Package and test x86/x64 releases on Windows 10 and Windows 11.
 
-See [Architecture](docs/ARCHITECTURE.md), [Security](docs/SECURITY.md), [Factory-reset workflow](docs/FACTORY_RESET.md), and [Roadmap](docs/ROADMAP.md).
+See [Kenyan feature-phone support plan](docs/FEATURE_PHONE_SUPPORT.md), [Architecture](docs/ARCHITECTURE.md), [Security](docs/SECURITY.md), [Factory-reset workflow](docs/FACTORY_RESET.md), and [Roadmap](docs/ROADMAP.md).
 
 
 ## USB connection

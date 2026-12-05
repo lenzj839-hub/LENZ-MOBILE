@@ -18,11 +18,12 @@ Factory reset is the primary product objective of LENZ-MOBILE.
 The LenzMobile.Android library provides:
 - AdbCommandRunner: executes a selected ADB binary without invoking cmd.exe or PowerShell and applies a timeout.
 - AndroidDeviceService: lists ADB states, inspects authorized device properties, and requests a standard recovery reboot.
-- FastbootDeviceService: performs non-destructive Fastboot discovery only.
+- FastbootDeviceService: discovers connected Fastboot devices.
+- FastbootFactoryResetService: performs a tightly gated `fastboot -w` only when the device is already in Fastboot mode, reports its bootloader as unlocked, and passes identity and owner-confirmation checks.
 - UsbDeviceScanner and UsbDeviceClassifier: inventory Windows USB interfaces and provide conservative family hints, including Bontel.
 - DeviceCapabilityProfileRegistry: returns support only for exact, verified model profiles.
 - ResetPreflightChecklist: evaluates safety blockers before a reset workflow is considered ready.
-- FactoryResetGuide: supplies an expanded owner-operated recovery checklist and explicitly explains that the app did not wipe data.\n- Desktop completion checkpoint: records whether the owner reports completing the on-device wipe, clearly labelled as an owner report rather than verified erasure.
+- FactoryResetGuide: supplies an expanded owner-operated recovery checklist and explicitly explains that the recovery route did not wipe data.\n- Desktop completion checkpoint: records whether the owner reports completing the on-device wipe, clearly labelled as an owner report rather than verified erasure.
 
 See RESET_TROUBLESHOOTING.md for cable, driver, USB state, Android, Bontel, feature-phone, and post-reset guidance.
 

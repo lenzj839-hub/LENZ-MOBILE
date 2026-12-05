@@ -460,14 +460,14 @@ namespace LenzMobile.Desktop
                         confirm.OwnerConfirmed, confirm.DataLossAccepted, confirm.ConfirmationPhrase));
                     AppendLog("FASTBOOT WIPE COMMAND ACCEPTED: " + result.Message);
                     SetStatus("Fastboot accepted the wipe command. This is not proof of complete reset; check device startup and account verification.");
-                    MessageBox.Show(this, result.Message + "\\r\\n\\r\\nDo not report a fully verified factory reset until the phone has restarted and the owner confirms setup completed.", "Fastboot wipe command accepted", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show(this, result.Message + "\r\n\r\nDo not report a fully verified factory reset until the phone has restarted and the owner confirms setup completed.", "Fastboot wipe command accepted", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
             catch (Exception ex)
             {
                 AppendLog("FASTBOOT WIPE STOPPED SAFELY: " + ex.Message);
                 SetStatus("Fastboot wipe stopped: " + ex.Message);
-                MessageBox.Show(this, ex.Message + "\\r\\nNo wipe success is being reported.", "Fastboot reset stopped", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(this, ex.Message + "\r\nNo wipe success is being reported.", "Fastboot reset stopped", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             finally { fastbootWipeButton.Enabled = true; }
         }

@@ -164,7 +164,7 @@ namespace LenzMobile.Tests
             Assert(guide.Contains("ADB commands when USB debugging was not enabled"), "Guide must explain why a locked phone blocks ADB.");
             Assert(guide.Contains("does not unlock the phone"), "Guide must not imply a lock bypass.");
             Assert(guide.Contains("Google account previously synced"), "Guide must warn about the previously synced Google account.");
-            Assert(guide.Contains("no reset command was sent"), "Guidance must not claim a wipe happened.");
+            Assert(guide.Contains("No reset command was sent"), "Guidance must not claim a wipe happened.");
         }
 
         private static void TestDifferentIdentityBlocked()

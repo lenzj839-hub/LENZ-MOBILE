@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d18">
+<title>LENZ-MOBILE — Device Reset & USB Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#090d18;--panel:#111a2b;--line:#263650;--muted:#9aabc4;--text:#edf4ff;--cyan:#55e1e8;--violet:#a78bfa}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#1a2850 0,transparent 42%),var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{width:min(1080px,92%);margin:auto}.top{padding:22px 0;border-bottom:1px solid var(--line)}.brand{font-weight:800;letter-spacing:.12em}.brand span{color:var(--cyan)}
+.hero{padding:76px 0 48px}.tag{display:inline-block;border:1px solid #32616e;color:var(--cyan);border-radius:99px;padding:5px 12px;font-size:13px}.hero h1{font-size:clamp(38px,7vw,68px);line-height:1.05;max-width:850px;margin:22px 0}.hero p{color:var(--muted);max-width:700px;font-size:18px}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}.btn{display:inline-block;text-decoration:none;padding:12px 18px;border-radius:10px;font-weight:700;background:linear-gradient(100deg,#55e1e8,#a78bfa);color:#07111d}.btn.alt{background:transparent;border:1px solid var(--line);color:var(--text)}
+section{padding:34px 0}h2{font-size:26px;margin:0 0 18px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.card{background:linear-gradient(145deg,#131f33,#0e1727);border:1px solid var(--line);border-radius:16px;padding:20px}.card h3{margin:0 0 8px}.card p,.muted{color:var(--muted);margin:0}.status{display:inline-block;border-radius:6px;padding:3px 8px;font-size:12px;background:#332a18;color:#ffd58b;margin-bottom:10px}.status.good{background:#12342f;color:#7be4c1}.roadmap{padding-left:20px;color:var(--muted)}.roadmap li{padding:5px 0}.foot{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--muted);font-size:14px}a{color:var(--cyan)}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap brand">LENZ<span>·</span>MOBILE <span style="color:#9aabc4;font-weight:500;letter-spacing:0"> / PROJECT PREVIEW</span></div></header>
+<main class="wrap">
+<div class="hero">
+<span class="tag">INDEPENDENT WINDOWS PROJECT</span>
+<h1>One laptop.<br><span style="color:var(--cyan)">A smarter mobile service lab.</span></h1>
+<p>LENZ-MOBILE is being developed as a lightweight Windows tool for identifying phones over USB and guiding verified, owner-authorized recovery and factory-reset workflows — with Windows 10 32-bit as a first-class target.</p>
+<div class="actions"><a class="btn" href="https://github.com/lenzj839-hub/LENZ-MOBILE">View source on GitHub ↗</a><a class="btn alt" href="https://github.com/lenzj839-hub/LENZ-MOBILE/actions">Build & test history ↗</a></div>
+</div>
+<section><h2>Project modules</h2><div class="grid">
+<article class="card"><h3>USB device discovery</h3><p>Scans Windows Plug-and-Play devices and records USB identifiers for investigation.</p></article>
+<article class="card"><h3>Android inspection</h3><p>Detects ADB and Fastboot states. Inspection is separated from destructive actions.</p></article>
+<article class="card"><h3>Verified reset framework</h3><p>Uses exact-model procedure registration and owner-consent checks. No guessed universal wipe commands.</p></article>
+<article class="card"><h3>Kenyan feature phones</h3><p>Research targets include Bontel, Nokia/HMD, itel, Tecno and other keypad-phone families.</p></article>
+</div></section>
+<section><h2>Development status</h2><div class="grid">
+<article class="card"><span class="status good">Implemented in code</span><h3>Windows desktop foundation</h3><p>WinForms x86 application structure targeting .NET Framework 4.8.</p></article>
+<article class="card"><span class="status good">Implemented in code</span><h3>USB fingerprint reports</h3><p>Local JSON export for connected-device research.</p></article>
+<article class="card"><span class="status good">Implemented in code</span><h3>Safety and authorization gates</h3><p>Exact identity, owner authorization and data-loss confirmation checks.</p></article>
+<article class="card"><span class="status">Not yet validated</span><h3>Real factory-reset adapters</h3><p>No exact-model reset procedure has yet been validated on a physical phone. The framework is not proof of a successful reset.</p></article>
+</div></section>
+<section><h2>Next milestones</h2><ol class="roadmap">
+<li>Get the Windows x86 build and automated tests green.</li><li>Connect a real phone by USB and capture its hardware fingerprint.</li><li>Identify the exact model and USB mode.</li><li>Research and validate a documented, model-specific reset workflow.</li><li>Test reset completion and post-reset behaviour on an owner-authorized device.</li>
+</ol></section>
+<section><h2>Supported development targets</h2><p class="muted">Windows 10 32-bit · Windows 10 64-bit · Windows 11. Brand research targets include Samsung, Tecno, itel, Infinix, Xiaomi/Redmi, OPPO, vivo, Huawei, Pixel, Motorola, Nokia/HMD, Bontel and Safaricom Neon. Actual support depends on exact model and verified procedure.</p></section>
+</main>
+<footer class="foot"><div class="wrap">Built by LENZ-MOBILE · Project preview, not a claim of universal reset support. All reset operations must be owner-authorized and model-verified.</div></footer>
+</body></html>

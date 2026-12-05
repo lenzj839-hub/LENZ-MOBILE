@@ -30,14 +30,37 @@ namespace LenzMobile.Android
                 if (!match.Success) continue;
 
                 string details = match.Groups[3].Value;
-                devices.Add(new AndroidDevice
+                var device = new AndroidDevice
                 {
                     Serial = match.Groups[1].Value,
                     State = match.Groups[2].Value,
                     Model = ReadDetail(details, "model"),
                     Product = ReadDetail(details, "product"),
-                    Manufacturer = "Unknown"
-                });
+                    Manufacturer = string.Empty
+                };
+
+                // Enrich every authorized Android device using standard read-only
+                // Android properties. This is manufacturer-neutral: Samsung, Google,
+                // Xiaomi, Tecno, itel, Nokia/HMD, Motorola, Oppo, Vivo and others
+                // use the same ADB property interface when it is available.
+                if (device.IsAuthorized)
+                {
+                    try
+                    {
+                        device.Manufacturer = ReadProperty(device.Serial, "ro.product.manufacturer");
+                        string propertyModel = ReadProperty(device.Serial, "ro.product.model");
+                        string propertyProduct = ReadProperty(device.Serial, "ro.product.name");
+                        if (!string.IsNullOrWhiteSpace(propertyModel)) device.Model = propertyModel;
+                        if (!string.IsNullOrWhiteSpace(propertyProduct)) device.Product = propertyProduct;
+                    }
+                    catch
+                    {
+                        // Keep the ADB-list details; failed enrichment must not hide
+                        // a device or be mistaken for a reset capability.
+                    }
+                }
+
+                devices.Add(device);
             }
             return devices;
         }

@@ -231,7 +231,7 @@ namespace LenzMobile.Desktop
             resetButton.Enabled = false;
             resetButton.Click += async (s, e) => await StartGuidedReset();
             AddAction(actions, resetButton, red, 4);
-            tips.SetToolTip(resetButton, "For an already-authorized ADB device: owner checks, recovery reboot, then owner confirms the wipe on the phone.");
+            tips.SetToolTip(resetButton, "For an unauthorized/locked phone, shows the safe forgotten-password route. ADB recovery reboot is only available when this PC was authorized earlier.");
             fastbootWipeButton.Text = "5   WIPE VIA UNLOCKED FASTBOOT";
             fastbootWipeButton.Click += async (s, e) => await StartFastbootWipe();
             AddAction(actions, fastbootWipeButton, Color.FromArgb(170, 62, 45), 5);
@@ -527,7 +527,12 @@ namespace LenzMobile.Desktop
             var selected = detected[devices.SelectedIndex];
             if (!selected.IsAuthorized)
             {
-                SetStatus("This guided laptop workflow requires an already-authorized ADB device.");
+                var lockedGuide = new FactoryResetGuide();
+                MessageBox.Show(this, lockedGuide.GetLockedDeviceInstructions(selected),
+                    "Forgot password — supported reset route", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                AppendLog("Forgot-password guidance shown for " + selected.Manufacturer + " " + selected.Model +
+                    ". ADB was not authorized; no reset command was sent.");
+                SetStatus("Phone is not ADB-authorized. Laptop reset is unavailable without a verified model-specific service route.");
                 return;
             }
 
@@ -606,7 +611,7 @@ namespace LenzMobile.Desktop
             bool authorized = selected && detected[devices.SelectedIndex].IsAuthorized;
             recoveryButton.Enabled = authorized;
             identifyButton.Enabled = authorized && File.Exists(adbPath.Text);
-            resetButton.Enabled = authorized && File.Exists(adbPath.Text);
+            resetButton.Enabled = selected && File.Exists(adbPath.Text);
             if (selected)
             {
                 var d = detected[devices.SelectedIndex];

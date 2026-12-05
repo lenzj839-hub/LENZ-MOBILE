@@ -12,6 +12,7 @@ The desktop app currently asks the operator to select the official Android platf
 
 - Select a local `adb.exe`.
 - Scan USB-connected devices exposed by ADB.
+- Inspect Windows Plug-and-Play USB inventory from the laptop, including detected USB interface names and status.
 - Display serial and ADB state, including unauthorized/offline states.
 - Request a standard recovery reboot only when ADB reports the device as authorized.
 - Require laptop-side confirmation before sending that reboot request.

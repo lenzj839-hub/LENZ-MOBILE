@@ -32,4 +32,4 @@ A visible USB device name or hardware ID is only a detection clue. It does not p
 
 ## Current implementation
 
-The Windows USB scanner now reports Plug-and-Play names, status, hardware IDs, and conservative family hints for possible Android ADB/Fastboot/MTP, MediaTek preloader, Qualcomm emergency-download, Nokia/HMD, feature-phone/modem, Apple, serial-adapter, and unknown USB interfaces. These are identification hints only. No feature-phone reset operation is implemented yet.
+The code now includes an exact-match verified capability-profile registry. It refuses to return reset support for an unverified or unknown model. The Windows USB scanner reports Plug-and-Play names, status, hardware IDs, and conservative family hints for possible Android ADB/Fastboot/MTP, MediaTek preloader, Qualcomm emergency-download, Nokia/HMD, feature-phone/modem, Apple, serial-adapter, and unknown USB interfaces. These are identification hints only. No feature-phone reset operation is implemented yet.

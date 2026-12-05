@@ -23,6 +23,7 @@ namespace LenzMobile.Desktop
         private readonly Button safetyButton = new Button();
         private readonly Button resetButton = new Button();
         private readonly Button recoveryButton = new Button();
+        private readonly Button fastbootWipeButton = new Button();
         private readonly Button exportReportButton = new Button();
         private readonly ToolTip tips = new ToolTip();
         private IList<AndroidDevice> detected = new List<AndroidDevice>();
@@ -210,9 +211,9 @@ namespace LenzMobile.Desktop
             actionSection = CreateSection("⚡  ACTION CENTRE", out actionBody);
             actionSection.Dock = DockStyle.Fill;
             actionSection.Margin = new Padding(7, 0, 0, 0);
-            var actions = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 5, Padding = new Padding(12, 5, 12, 8), BackColor = panelColor };
+            var actions = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 6, Padding = new Padding(12, 5, 12, 8), BackColor = panelColor };
             actions.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-            for (int i = 0; i < 5; i++) actions.RowStyles.Add(new RowStyle(SizeType.Percent, 20));
+            for (int i = 0; i < 6; i++) actions.RowStyles.Add(new RowStyle(SizeType.Percent, 16.6667F));
             scanButton.Text = "1   SCAN ADB DEVICES";
             scanButton.Click += async (s, e) => await ScanDevices();
             AddAction(actions, scanButton, cyan, 0);
@@ -231,6 +232,10 @@ namespace LenzMobile.Desktop
             resetButton.Click += async (s, e) => await StartGuidedReset();
             AddAction(actions, resetButton, red, 4);
             tips.SetToolTip(resetButton, "For an already-authorized ADB device: owner checks, recovery reboot, then owner confirms the wipe on the phone.");
+            fastbootWipeButton.Text = "5   WIPE VIA UNLOCKED FASTBOOT";
+            fastbootWipeButton.Click += async (s, e) => await StartFastbootWipe();
+            AddAction(actions, fastbootWipeButton, Color.FromArgb(170, 62, 45), 5);
+            tips.SetToolTip(fastbootWipeButton, "Destructive: only proceeds when fastboot positively reports the bootloader is already unlocked and the owner confirms.");
             actionBody.Controls.Add(actions);
             row.Controls.Add(actionSection, 1, 0);
             return row;
@@ -415,6 +420,56 @@ namespace LenzMobile.Desktop
                 SetStatus(found.Count == 0 ? "No Fastboot device detected." : "Fastboot detected. Inspection only; no unlock or wipe command is sent.");
             }
             catch (Exception ex) { SetStatus("Fastboot scan failed: " + ex.Message); AppendLog(ex.ToString()); }
+        }
+
+        private async Task StartFastbootWipe()
+        {
+            if (!File.Exists(adbPath.Text))
+            {
+                SetStatus("Browse to the official Android platform-tools adb.exe first; fastboot.exe must be beside it.");
+                return;
+            }
+            string fastbootPath = Path.Combine(Path.GetDirectoryName(adbPath.Text), "fastboot.exe");
+            if (!File.Exists(fastbootPath))
+            {
+                SetStatus("fastboot.exe was not found beside adb.exe.");
+                return;
+            }
+
+            fastbootWipeButton.Enabled = false;
+            try
+            {
+                SetStatus("Scanning for exactly one fastboot device...");
+                var service = new FastbootFactoryResetService(fastbootPath);
+                var found = await Task.Run(() => new FastbootDeviceService(fastbootPath).ListDevices());
+                if (found.Count != 1)
+                    throw new InvalidOperationException("Exactly one fastboot device must be connected. Found: " + found.Count + ". No wipe command was sent.");
+
+                var target = found[0];
+                var preflight = await Task.Run(() => service.Inspect(target.Serial));
+                AppendLog("FASTBOOT PREFLIGHT: serial " + target.Serial + " | product " + preflight.Product + " | bootloader already unlocked.");
+                using (var confirm = new FastbootWipeDialog(preflight.Serial, preflight.Product))
+                {
+                    if (confirm.ShowDialog(this) != DialogResult.OK)
+                    {
+                        AppendLog("Fastboot wipe cancelled. No wipe command was sent.");
+                        SetStatus("Fastboot wipe cancelled.");
+                        return;
+                    }
+                    var result = await Task.Run(() => service.Wipe(preflight, preflight.Serial, preflight.Product,
+                        confirm.OwnerConfirmed, confirm.DataLossAccepted, confirm.ConfirmationPhrase));
+                    AppendLog("FASTBOOT WIPE COMMAND ACCEPTED: " + result.Message);
+                    SetStatus("Fastboot accepted the wipe command. This is not proof of complete reset; check device startup and account verification.");
+                    MessageBox.Show(this, result.Message + "\\r\\n\\r\\nDo not report a fully verified factory reset until the phone has restarted and the owner confirms setup completed.", "Fastboot wipe command accepted", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+            }
+            catch (Exception ex)
+            {
+                AppendLog("FASTBOOT WIPE STOPPED SAFELY: " + ex.Message);
+                SetStatus("Fastboot wipe stopped: " + ex.Message);
+                MessageBox.Show(this, ex.Message + "\\r\\nNo wipe success is being reported.", "Fastboot reset stopped", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            finally { fastbootWipeButton.Enabled = true; }
         }
 
         private async Task IdentifySelected()

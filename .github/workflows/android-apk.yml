@@ -1,4 +1,4 @@
-name: Android companion APK
+name: Android companion APK # Builds and packages the host-phone APK installer
 
 on:
   workflow_dispatch:

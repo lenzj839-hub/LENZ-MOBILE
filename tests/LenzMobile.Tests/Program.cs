@@ -36,6 +36,7 @@ namespace LenzMobile.Tests
             Run("Reset availability requires exact model identification", TestMissingIdentityAvailability);
             Run("Fastboot readiness requires a positively unlocked bootloader", TestFastbootReadiness);
             Run("Fastboot readiness never claims reset completion", TestFastbootReadyDoesNotClaimCompletion);
+            Run("Fastboot explicit FAILED output is never treated as success", TestFastbootFailureOutput);
             Run("APK installer rejects invalid device serial before any command", TestApkInstallerRejectsInvalidSerial);
             Run("APK installer rejects non-APK files before any command", TestApkInstallerRejectsNonApk);
             Run("Firmware preflight verifies exact model and SHA-256", TestFirmwarePackageVerification);
@@ -280,6 +281,16 @@ namespace LenzMobile.Tests
                 new FastbootResetPreflight("FB-123", "device-product", true));
             Assert(ready.Summary.Contains("already-unlocked"), "Readiness must describe the unlocked bootloader requirement.");
             Assert(ready.NextStep.Contains("not proof"), "Readiness must not claim that a reset has completed.");
+        }
+
+        private static void TestFastbootFailureOutput()
+        {
+            Assert(FastbootFactoryResetService.HasExplicitFailureResponse("FAILED (remote: 'not allowed')"),
+                "Explicit Fastboot FAILED output must be detected.");
+            Assert(FastbootFactoryResetService.HasExplicitFailureResponse("error: cannot erase userdata"),
+                "Explicit Fastboot error output must be detected.");
+            Assert(!FastbootFactoryResetService.HasExplicitFailureResponse("Erasing 'userdata' OKAY"),
+                "Successful Fastboot output must not be classified as failure.");
         }
 
         private static void TestDifferentIdentityBlocked()

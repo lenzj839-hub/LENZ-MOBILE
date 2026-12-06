@@ -94,7 +94,12 @@ class MainActivity : Activity() {
             addAction(UsbManager.ACTION_USB_DEVICE_ATTACHED)
             addAction(UsbManager.ACTION_USB_DEVICE_DETACHED)
         }
-        if (Build.VERSION.SDK_INT >= 33) {\n            registerReceiver(usbReceiver, filter, RECEIVER_NOT_EXPORTED)\n        } else {\n            @Suppress("DEPRECATION")\n            registerReceiver(usbReceiver, filter)\n        }
+        if (Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(usbReceiver, filter, RECEIVER_NOT_EXPORTED)
+        } else {
+            @Suppress("DEPRECATION")
+            registerReceiver(usbReceiver, filter)
+        }
         showDevices(null)
     }
 

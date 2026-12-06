@@ -24,11 +24,19 @@ namespace LenzMobile.Android
             Entry("Huawei", PhonePlatform.Android, "Smartphones"),
             Entry("Google Pixel", PhonePlatform.Android, "Smartphones"),
             Entry("Motorola", PhonePlatform.Android, "Smartphones"),
+            Entry("Realme", PhonePlatform.Android, "Smartphones"),
+            Entry("Sony Xperia", PhonePlatform.Android, "Smartphones"),
+            Entry("ASUS", PhonePlatform.Android, "Smartphones"),
+            Entry("OnePlus", PhonePlatform.Android, "Smartphones"),
+            Entry("ZTE", PhonePlatform.Android, "Smartphones and feature phones"),
+            Entry("TCL / Alcatel", PhonePlatform.Android, "Smartphones and feature phones"),
+            Entry("itel / TECNO / Infinix rebrands", PhonePlatform.Android, "Exact OEM and model identification required"),
             Entry("Nokia / HMD", PhonePlatform.Android, "Android and feature phones"),
             Entry("Bontel", PhonePlatform.FeaturePhone, "Feature phones and keypad phones"),
             Entry("Safaricom Neon", PhonePlatform.Android, "Android smartphones"),
             Entry("Generic / rebranded", PhonePlatform.Unknown, "Exact model identification required"),
-            Entry("Apple", PhonePlatform.Apple, "Official restore workflows")
+            Entry("Apple", PhonePlatform.Apple, "Official restore workflows"),
+            Entry("Other / regional brands", PhonePlatform.Unknown, "Exact model and platform identification required")
         };
         public static IList<BrandSupportEntry> GetCoverageRoadmap()
         {

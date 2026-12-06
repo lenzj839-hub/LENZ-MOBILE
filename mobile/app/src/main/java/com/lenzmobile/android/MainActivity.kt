@@ -128,7 +128,7 @@ class MainActivity : Activity() {
         val shareIntent = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
             putExtra(Intent.EXTRA_SUBJECT, "LENZ-MOBILE USB device fingerprint")
-            putExtra(Intent.EXTRA_TEXT, "LENZ-MOBILE DEVICE REPORT\\n\\n$report\\n\\nNote: USB identification is not proof of reset support.")
+            putExtra(Intent.EXTRA_TEXT, "LENZ-MOBILE DEVICE REPORT\n\n$report\n\nNote: USB identification is not proof of reset support.")
         }
         startActivity(Intent.createChooser(shareIntent, "Share device report"))
     }

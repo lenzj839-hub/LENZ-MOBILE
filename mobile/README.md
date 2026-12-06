@@ -6,11 +6,14 @@ This is a separate native Android companion for using a phone such as the Samsun
 
 - Lists USB devices exposed by Android's USB Host API.
 - Requests Android's normal per-device USB permission.
-- Displays USB vendor/product IDs, supplied manufacturer/product strings, device class/subclass/protocol, USB release descriptor, interface classes, endpoint directions/types, and packet sizes.\n- Separates a device-supplied retail model string from a verified exact model; it never upgrades a string hint into a verified model.\n- Recognizes additional broad family hints including Unisoc/Spreadtrum, MediaTek, and Qualcomm when descriptor strings or known vendor IDs support the hint.\n- Shows why reset is unavailable in this Android companion instead of implying that USB permission enables reset.
+- Displays USB vendor/product IDs, supplied manufacturer/product strings, device class/subclass/protocol, USB release descriptor, interface classes, endpoint directions/types, and packet sizes.
+- Separates a device-supplied retail model string from a verified exact model; it never upgrades a string hint into a verified model.
+- Recognizes additional broad family hints including Unisoc/Spreadtrum, MediaTek, and Qualcomm when descriptor strings or known vendor IDs support the hint.
+- Shows why reset is unavailable in this Android companion instead of implying that USB permission enables reset.
 - Responds to USB attach/detach events.
 - Shares a plain-text USB fingerprint report so an exact device identity can be reviewed when building and validating reset support.
 - Provides a forgotten-screen-lock reset workflow entry point and official Google account-recovery links.
-- Labels reset availability as **not verified** because no validated Android-side reset adapter is included yet.
+- Labels reset availability as **not available** in this Android companion because no validated Android-side reset adapter is included.
 
 ## Requirements
 

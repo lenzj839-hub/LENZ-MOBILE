@@ -70,7 +70,7 @@ class MainActivity : Activity() {
             setOnClickListener { showDevices(null) }
         }
         val forgottenHelp = Button(this).apply {
-            text = "FORGOTTEN PASSWORD / ACCOUNT HELP"
+            text = "FORGOTTEN SCREEN LOCK? START RESET CHECK"
             setOnClickListener { showForgottenHelp() }
         }
         val warning = TextView(this).apply {
@@ -115,13 +115,13 @@ class MainActivity : Activity() {
     }
 
     private fun showForgottenHelp() {
-        val message = "Forgotten your PIN, password or pattern? You are not alone. LENZ-MOBILE can help check supported next steps. A factory reset erases local data and cannot recover it.\n\nSome Android phones ask for the Google account previously synced to the phone after a reset (Factory Reset Protection). Resetting does not remove that requirement. If the account is forgotten, try account recovery before resetting. LENZ-MOBILE cannot bypass account verification."
+        val message = "LENZ-MOBILE FACTORY RESET WORKFLOW\n\n1. Connect the phone by USB-OTG and identify its exact model.\n2. Check whether a supported reset procedure exists for that model and connection mode.\n3. Confirm owner authorization and acceptance of permanent data loss.\n4. Run only a verified reset procedure and check the result.\n\nA supported factory reset can erase local data and remove the existing screen lock. It cannot recover data. Some Android phones require the Google account previously synced to the phone after reset. If those details are forgotten, account recovery may be needed.\n\nIMPORTANT: This Android build currently identifies USB devices only; it does not yet execute phone resets. No reset will be started by this screen."
         AlertDialog.Builder(this)
-            .setTitle("Forgotten password assistance")
+            .setTitle("Factory reset service")
             .setMessage(message)
             .setNeutralButton("RECOVER GOOGLE ACCOUNT") { _, _ -> openHelpPage("https://accounts.google.com/signin/recovery") }
             .setNegativeButton("FIND FORGOTTEN EMAIL") { _, _ -> openHelpPage("https://accounts.google.com/signin/usernamerecovery") }
-            .setPositiveButton("CONTINUE TO DEVICE CHECK") { _, _ -> showDevices(null) }
+            .setPositiveButton("START DEVICE CHECK") { _, _ -> showDevices(null) }
             .show()
     }
 

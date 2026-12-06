@@ -73,6 +73,10 @@ class MainActivity : Activity() {
             text = "FORGOTTEN SCREEN LOCK? START RESET CHECK"
             setOnClickListener { showForgottenHelp() }
         }
+        val shareReport = Button(this).apply {
+            text = "SHARE DEVICE REPORT"
+            setOnClickListener { shareDeviceReport() }
+        }
         val warning = TextView(this).apply {
             text = "Connect and identify the phone first. Reset options depend on its exact model and supported servicing method."
             textSize = 13f
@@ -91,6 +95,7 @@ class MainActivity : Activity() {
         root.addView(status)
         root.addView(scan)
         root.addView(forgottenHelp)
+        root.addView(shareReport)
         root.addView(warning)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(root)
@@ -112,6 +117,20 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         try { unregisterReceiver(usbReceiver) } catch (_: IllegalArgumentException) { }
         super.onDestroy()
+    }
+
+    private fun shareDeviceReport() {
+        val report = output.text?.toString()?.trim().orEmpty()
+        if (report.isEmpty() || report == "No scan performed yet.") {
+            status.text = "Scan a connected phone before sharing its device report."
+            return
+        }
+        val shareIntent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, "LENZ-MOBILE USB device fingerprint")
+            putExtra(Intent.EXTRA_TEXT, "LENZ-MOBILE DEVICE REPORT\\n\\n$report\\n\\nNote: USB identification is not proof of reset support.")
+        }
+        startActivity(Intent.createChooser(shareIntent, "Share device report"))
     }
 
     private fun showForgottenHelp() {

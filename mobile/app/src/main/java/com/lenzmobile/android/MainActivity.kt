@@ -207,23 +207,23 @@ class MainActivity : Activity() {
 
         val report = StringBuilder("USB DEVICES FOUND: ${devices.size}\n")
         devices.forEachIndexed { index, device ->
-            val identity = UsbDeviceIdentity.inspect(device)
-            val manufacturer = device.manufacturerName?.takeIf { it.isNotBlank() } ?: "Not supplied"
-            val product = device.productName?.takeIf { it.isNotBlank() } ?: "Not supplied"
             val permitted = usbManager.hasPermission(device)
+            val identity = if (permitted) UsbDeviceIdentity.inspect(device) else null
+            val manufacturer = if (permitted) device.manufacturerName?.takeIf { it.isNotBlank() } ?: "Not supplied" else "USB permission required"
+            val product = if (permitted) device.productName?.takeIf { it.isNotBlank() } ?: "Not supplied" else "USB permission required"
             report.append("\n--------------------------------\n")
             report.append("DEVICE ${index + 1}\n")
             report.append("USB device path: ${device.deviceName}\n")
             report.append("Manufacturer descriptor: ${manufacturer}\n")
             report.append("Product descriptor: ${product}\n")
-            report.append("Retail model hint: ${identity.retailModelHint ?: "Not supplied"} (descriptor only; not verified)\n")
+            report.append("Retail model hint: ${identity?.retailModelHint ?: "Not available until permission is granted"} (descriptor only; not verified)\n")
             report.append("Vendor ID: ${device.vendorId} (0x${device.vendorId.toString(16).padStart(4, '0')})\n")
             report.append("Product ID: ${device.productId} (0x${device.productId.toString(16).padStart(4, '0')})\n")
-            report.append("Family hint: ${identity.familyHint} (not exact model verification)\n")
-            identity.chipsetHint?.let { report.append("Chipset hint: ${it}\n") }
-            report.append("${identity.descriptorSummary}\n")
+            report.append("Family hint: ${identity?.familyHint ?: "Not assessed until permission is granted"} (not exact model verification)\n")
+            identity?.chipsetHint?.let { report.append("Chipset hint: ${it}\n") }
+            report.append("${identity?.descriptorSummary ?: "USB descriptor strings not read; permission required."}\n")
             report.append("Interfaces: ${device.interfaceCount}\n")
-            report.append("${identity.interfaceSummary}\n")
+            report.append("${identity?.interfaceSummary ?: "Interface details not inspected."}\n")
             report.append("Permission: ${if (permitted) "Granted" else "Not granted"}\n")
             report.append("Reset availability: NOT AVAILABLE — this Android companion has no reset adapter. USB permission does not authorize a reset.\n")
             if (!permitted && permissionDevice == null) {

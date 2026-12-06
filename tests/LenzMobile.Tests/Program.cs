@@ -19,6 +19,8 @@ namespace LenzMobile.Tests
             Run("Google VID alone is not misclassified as ADB", TestGoogleVidNotEnoughForAdb);
             Run("Unisoc family hint is detected without enabling reset", TestUnisocDetection);
             Run("Unverified reset profile is rejected", TestUnverifiedProfileRejected);
+            Run("Reset profile requires platform, USB mode and HTTPS documentation", TestIncompleteProfileRejected);
+            Run("Ambiguous duplicate exact-model profiles are rejected", TestDuplicateProfilesRejected);
             Run("Unknown model is not assessed as supported", TestUnknownModelBlocked);
             Run("Authorization rejects unverified identity", TestAuthorizationRejectsUnverifiedIdentity);
             Run("Authorization rejects missing owner consent", TestAuthorizationRejectsMissingConsent);
@@ -109,6 +111,37 @@ namespace LenzMobile.Tests
                     ApprovedResetMethod="test", ManufacturerDocumentation="https://example.com", LaptopOnlyResetSupported=true }
             });
             Assert(registry.FindExact("Samsung", "SM-A125F") == null, "Unverified profile entered the registry.");
+        }
+
+        private static DeviceCapabilityProfile ValidCapabilityProfile()
+        {
+            return new DeviceCapabilityProfile { Manufacturer="Example", Model="MODEL-1",
+                Platform=PhonePlatform.Android, RequiredUsbMode="ADB", ApprovedResetMethod="Owner-authorized documented procedure",
+                ManufacturerDocumentation="https://manufacturer.example/support/model-1", LaptopOnlyResetSupported=false,
+                IsVerified=true };
+        }
+
+        private static void TestIncompleteProfileRejected()
+        {
+            var missingMode = ValidCapabilityProfile();
+            missingMode.RequiredUsbMode = "";
+            var unknownPlatform = ValidCapabilityProfile();
+            unknownPlatform.Platform = PhonePlatform.Unknown;
+            var insecureDocs = ValidCapabilityProfile();
+            insecureDocs.ManufacturerDocumentation = "http://manufacturer.example/model-1";
+            var registry = new DeviceCapabilityProfileRegistry(new[] { missingMode, unknownPlatform, insecureDocs });
+            Assert(registry.FindExact("Example", "MODEL-1") == null,
+                "Profiles missing required transport/platform or HTTPS documentation must be rejected.");
+        }
+
+        private static void TestDuplicateProfilesRejected()
+        {
+            var first = ValidCapabilityProfile();
+            var second = ValidCapabilityProfile();
+            second.RequiredUsbMode = "Fastboot";
+            var registry = new DeviceCapabilityProfileRegistry(new[] { first, second });
+            Assert(registry.FindExact("Example", "MODEL-1") == null,
+                "Ambiguous duplicate exact-model profiles must not select an arbitrary procedure.");
         }
 
         private static void TestUnknownModelBlocked()

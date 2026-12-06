@@ -124,10 +124,20 @@ namespace LenzMobile.Android
                 }
                 process.WaitForExit();
                 string combined = stdout.ToString() + Environment.NewLine + stderr.ToString();
-                if (process.ExitCode != 0)
+                if (process.ExitCode != 0 || HasExplicitFailureResponse(combined))
                     throw new InvalidOperationException("Fastboot operation failed: " + combined.Trim());
                 return combined;
             }
+        }
+
+        /// <summary>
+        /// Some platform-tools/device combinations can emit a FAILED response even
+        /// when the process exit code is unreliable. Never treat that output as success.
+        /// </summary>
+        public static bool HasExplicitFailureResponse(string output)
+        {
+            if (string.IsNullOrWhiteSpace(output)) return false;
+            return Regex.IsMatch(output, @"(?im)^\s*(?:FAILED(?:\s*\(|\s*:)?|error\s*:)", RegexOptions.CultureInvariant);
         }
 
         private static void ValidateSerial(string serial)

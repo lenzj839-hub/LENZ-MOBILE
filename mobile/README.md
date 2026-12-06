@@ -2,11 +2,11 @@
 
 This is a separate native Android companion for using a phone such as the Samsung Galaxy A12 as a USB-OTG inspection host.
 
-## Current build scope (0.1.0)
+## Current build scope (0.3.0)
 
 - Lists USB devices exposed by Android's USB Host API.
 - Requests Android's normal per-device USB permission.
-- Displays USB vendor/product IDs, supplied manufacturer/product strings, interface count, and broad identification hints.
+- Displays USB vendor/product IDs, supplied manufacturer/product strings, device class/subclass/protocol, USB release descriptor, interface classes, endpoint directions/types, and packet sizes.\n- Separates a device-supplied retail model string from a verified exact model; it never upgrades a string hint into a verified model.\n- Recognizes additional broad family hints including Unisoc/Spreadtrum, MediaTek, and Qualcomm when descriptor strings or known vendor IDs support the hint.\n- Shows why reset is unavailable in this Android companion instead of implying that USB permission enables reset.
 - Responds to USB attach/detach events.
 - Shares a plain-text USB fingerprint report so an exact device identity can be reviewed when building and validating reset support.
 - Provides a forgotten-screen-lock reset workflow entry point and official Google account-recovery links.
@@ -35,7 +35,7 @@ GitHub Actions builds the APK on pushes that change `mobile/**`, and publishes i
 
 ## Security and honest capability reporting
 
-USB identification is not proof of exact phone model or reset capability. USB permission only authorizes this app to communicate with the USB device through Android's USB Host API; it does not grant access to another phone's protected bootloader, recovery, private data, or vendor service modes.
+USB identification is not proof of exact phone model or reset capability. Manufacturer/product strings can be generic or misleading; VID/PID identifies a USB descriptor pair, not a verified retail handset or supported wipe method. USB permission only authorizes this app to communicate with the USB device through Android's USB Host API; it does not grant access to another phone's protected bootloader, recovery, private data, or vendor service modes.
 
 This initial Android build does **not**:
 - remove or bypass screen locks, Google FRP, account verification, or anti-theft protections;

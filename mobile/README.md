@@ -8,6 +8,8 @@ This is a separate native Android companion for using a phone such as the Samsun
 - Requests Android's normal per-device USB permission.
 - Displays USB vendor/product IDs, supplied manufacturer/product strings, interface count, and broad identification hints.
 - Responds to USB attach/detach events.
+- Shares a plain-text USB fingerprint report so an exact device identity can be reviewed when building and validating reset support.
+- Provides a forgotten-screen-lock reset workflow entry point and official Google account-recovery links.
 - Labels reset availability as **not verified** because no validated Android-side reset adapter is included yet.
 
 ## Requirements

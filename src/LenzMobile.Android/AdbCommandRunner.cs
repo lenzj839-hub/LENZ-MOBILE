@@ -53,10 +53,23 @@ namespace LenzMobile.Android
                 // Drain asynchronous output events before reading their buffers.
                 process.WaitForExit();
 
-                if (process.ExitCode != 0)
-                    throw new InvalidOperationException("ADB command failed: " + stderr.ToString().Trim());
-                return stdout.ToString();
+                string errorOutput = stderr.ToString();
+                string standardOutput = stdout.ToString();
+                if (process.ExitCode != 0 || HasExplicitFailureResponse(errorOutput) ||
+                    HasExplicitFailureResponse(standardOutput))
+                    throw new InvalidOperationException("ADB command failed: " +
+                        (string.IsNullOrWhiteSpace(errorOutput) ? standardOutput.Trim() : errorOutput.Trim()));
+                return standardOutput;
             }
+        }
+
+        /// <summary>Detects explicit ADB failure text even when a wrapper exits with code zero.</summary>
+        public static bool HasExplicitFailureResponse(string output)
+        {
+            if (string.IsNullOrWhiteSpace(output)) return false;
+            return System.Text.RegularExpressions.Regex.IsMatch(
+                output, @"(?im)^\\s*(?:error\\s*:|failed\\s*\\[|adb:\s*error:)",
+                System.Text.RegularExpressions.RegexOptions.CultureInvariant);
         }
     }
 }

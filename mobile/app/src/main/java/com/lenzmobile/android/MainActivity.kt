@@ -7,6 +7,8 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.net.Uri
+import android.provider.Settings
 import android.hardware.usb.UsbDevice
 import android.hardware.usb.UsbManager
 import android.os.Bundle
@@ -23,6 +25,7 @@ class MainActivity : Activity() {
     private lateinit var output: TextView
     private lateinit var status: TextView
     private val permissionAction = "com.lenzmobile.android.USB_PERMISSION"
+    private val installRequestCode = 4102
 
     private val usbReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -65,6 +68,10 @@ class MainActivity : Activity() {
             setTextColor(0xFF71D9D0.toInt())
             setPadding(0, 8, 0, 16)
         }
+        val installOwnPhone = Button(this).apply {
+            text = "INSTALL APK ON THIS PHONE"
+            setOnClickListener { startApkInstallFlow() }
+        }
         val scan = Button(this).apply {
             text = "SCAN USB DEVICES"
             setOnClickListener { showDevices(null) }
@@ -93,6 +100,7 @@ class MainActivity : Activity() {
         root.addView(heading)
         root.addView(subtitle)
         root.addView(status)
+        root.addView(installOwnPhone)
         root.addView(scan)
         root.addView(forgottenHelp)
         root.addView(shareReport)
@@ -117,6 +125,47 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         try { unregisterReceiver(usbReceiver) } catch (_: IllegalArgumentException) { }
         super.onDestroy()
+    }
+
+    private fun startApkInstallFlow() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !packageManager.canRequestPackageInstalls()) {
+            AlertDialog.Builder(this)
+                .setTitle("Allow APK installation")
+                .setMessage("Android requires your approval before LENZ-MOBILE can open an APK for installation. This permission does not disable Play Protect or Android package checks.")
+                .setNegativeButton("CANCEL", null)
+                .setPositiveButton("OPEN SETTINGS") { _, _ ->
+                    startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
+                }
+                .show()
+            return
+        }
+        val picker = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "application/vnd.android.package-archive"
+        }
+        try {
+            startActivityForResult(picker, installRequestCode)
+        } catch (_: Exception) {
+            status.text = "No compatible file picker is available."
+        }
+    }
+
+    @Deprecated("Uses the platform activity-result callback for broad Android compatibility")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != installRequestCode || resultCode != RESULT_OK) return
+        val apkUri = data?.data ?: return
+        val installIntent = Intent(Intent.ACTION_INSTALL_PACKAGE).apply {
+            data = apkUri
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            putExtra(Intent.EXTRA_RETURN_RESULT, true)
+        }
+        try {
+            startActivity(installIntent)
+            status.text = "Android package installer opened. Review the app details and approve or cancel installation."
+        } catch (error: Exception) {
+            status.text = "Could not open Android's package installer: ${error.message ?: "unknown error"}"
+        }
     }
 
     private fun shareDeviceReport() {

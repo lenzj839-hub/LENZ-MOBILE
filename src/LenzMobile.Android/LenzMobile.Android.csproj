@@ -25,6 +25,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="AdbCommandRunner.cs" />
+    <Compile Include="AndroidAppInstaller.cs" />
     <Compile Include="AndroidDevice.cs" />
     <Compile Include="AndroidDeviceService.cs" />
     <Compile Include="FactoryResetGuide.cs" />

@@ -156,7 +156,7 @@ class MainActivity : Activity() {
         if (requestCode != installRequestCode || resultCode != RESULT_OK) return
         val apkUri = data?.data ?: return
         val installIntent = Intent(Intent.ACTION_INSTALL_PACKAGE).apply {
-            data = apkUri
+            this.data = apkUri
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             putExtra(Intent.EXTRA_RETURN_RESULT, true)
         }

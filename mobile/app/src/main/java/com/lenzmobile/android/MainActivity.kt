@@ -1,6 +1,7 @@
 package com.lenzmobile.android
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -68,8 +69,12 @@ class MainActivity : Activity() {
             text = "SCAN USB DEVICES"
             setOnClickListener { showDevices(null) }
         }
+        val forgottenHelp = Button(this).apply {
+            text = "FORGOTTEN PASSWORD / ACCOUNT HELP"
+            setOnClickListener { showForgottenHelp() }
+        }
         val warning = TextView(this).apply {
-            text = "IMPORTANT: Detection is not reset support. This first mobile build identifies USB devices only. It does not bypass screen locks, Google FRP, account verification, or manufacturer security."
+            text = "Connect and identify the phone first. Reset options depend on its exact model and supported servicing method."
             textSize = 13f
             setTextColor(0xFFFFD18A.toInt())
             setPadding(0, 18, 0, 18)
@@ -85,6 +90,7 @@ class MainActivity : Activity() {
         root.addView(subtitle)
         root.addView(status)
         root.addView(scan)
+        root.addView(forgottenHelp)
         root.addView(warning)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(root)
@@ -106,6 +112,22 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         try { unregisterReceiver(usbReceiver) } catch (_: IllegalArgumentException) { }
         super.onDestroy()
+    }
+
+    private fun showForgottenHelp() {
+        val message = "Forgotten your PIN, password or pattern? You are not alone. LENZ-MOBILE can help check supported next steps. A factory reset erases local data and cannot recover it.\n\nSome Android phones ask for the Google account previously synced to the phone after a reset (Factory Reset Protection). Resetting does not remove that requirement. If the account is forgotten, try account recovery before resetting. LENZ-MOBILE cannot bypass account verification."
+        AlertDialog.Builder(this)
+            .setTitle("Forgotten password assistance")
+            .setMessage(message)
+            .setNeutralButton("RECOVER GOOGLE ACCOUNT") { _, _ -> openHelpPage("https://accounts.google.com/signin/recovery") }
+            .setNegativeButton("FIND FORGOTTEN EMAIL") { _, _ -> openHelpPage("https://accounts.google.com/signin/usernamerecovery") }
+            .setPositiveButton("CONTINUE TO DEVICE CHECK") { _, _ -> showDevices(null) }
+            .show()
+    }
+
+    private fun openHelpPage(url: String) {
+        try { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))) }
+        catch (_: Exception) { status.text = "Open Google Account Recovery in your browser." }
     }
 
     private fun showDevices(permissionDevice: UsbDevice?) {

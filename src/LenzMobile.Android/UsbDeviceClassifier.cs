@@ -72,7 +72,7 @@ namespace LenzMobile.Android
 
             if (ContainsAny(value, "nokia", "hmd global", "vid_0421"))
                 return Result(UsbDeviceFamily.NokiaOrHmd, "Possible Nokia/HMD USB device. Exact model and supported service method are not yet established.", false);
-            if (ContainsAny(value, "samsung", "tecno", "itel", "infinix", "xiaomi", "redmi", "oppo", "vivo", "huawei", "pixel", "motorola", "safaricom neon"))
+            if (ContainsAny(value, "samsung", "tecno", "itel", "infinix", "xiaomi", "redmi", "oppo", "vivo", "huawei", "pixel", "motorola", "safaricom neon", "realme", "sony", "xperia", "asus", "oneplus", "zte", "tcl", "alcatel"))
                 return Result(UsbDeviceFamily.AndroidVendorDevice, "Recognized Android brand hint. Confirm the exact model and USB protocol before selecting a reset workflow.", false);
 
             if (ContainsAny(value, "usb modem", "modem", "at interface", "serial port", "com port"))

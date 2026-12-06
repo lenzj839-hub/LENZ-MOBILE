@@ -207,21 +207,25 @@ class MainActivity : Activity() {
 
         val report = StringBuilder("USB DEVICES FOUND: ${devices.size}\n")
         devices.forEachIndexed { index, device ->
-            val manufacturer = device.manufacturerName ?: "Manufacturer not supplied"
-            val product = device.productName ?: "Product name not supplied"
             val permitted = usbManager.hasPermission(device)
+            val identity = if (permitted) UsbDeviceIdentity.inspect(device) else null
+            val manufacturer = if (permitted) device.manufacturerName?.takeIf { it.isNotBlank() } ?: "Not supplied" else "USB permission required"
+            val product = if (permitted) device.productName?.takeIf { it.isNotBlank() } ?: "Not supplied" else "USB permission required"
             report.append("\n--------------------------------\n")
             report.append("DEVICE ${index + 1}\n")
-            report.append("Name: ${device.deviceName}\n")
-            report.append("Manufacturer: ${manufacturer}\n")
-            report.append("Product: ${product}\n")
-            report.append("Vendor ID: ${device.vendorId} (0x${device.vendorId.toString(16)})\n")
-            report.append("Product ID: ${device.productId} (0x${device.productId.toString(16)})\n")
-            report.append("USB class: ${device.deviceClass}\n")
+            report.append("USB device path: ${device.deviceName}\n")
+            report.append("Manufacturer descriptor: ${manufacturer}\n")
+            report.append("Product descriptor: ${product}\n")
+            report.append("Retail model hint: ${identity?.retailModelHint ?: "Not available until permission is granted"} (descriptor only; not verified)\n")
+            report.append("Vendor ID: ${device.vendorId} (0x${device.vendorId.toString(16).padStart(4, '0')})\n")
+            report.append("Product ID: ${device.productId} (0x${device.productId.toString(16).padStart(4, '0')})\n")
+            report.append("Family hint: ${identity?.familyHint ?: "Not assessed until permission is granted"} (not exact model verification)\n")
+            identity?.chipsetHint?.let { report.append("Chipset hint: ${it}\n") }
+            report.append("${identity?.descriptorSummary ?: "USB descriptor strings not read; permission required."}\n")
             report.append("Interfaces: ${device.interfaceCount}\n")
+            report.append("${identity?.interfaceSummary ?: "Interface details not inspected."}\n")
             report.append("Permission: ${if (permitted) "Granted" else "Not granted"}\n")
-            report.append("Identification hint: ${classify(device, manufacturer, product)}\n")
-            report.append("Reset availability: NOT VERIFIED — mobile reset adapter not implemented\n")
+            report.append("Reset availability: NOT AVAILABLE — this Android companion has no reset adapter. USB permission does not authorize a reset.\n")
             if (!permitted && permissionDevice == null) {
                 report.append("Requesting USB access...\n")
                 requestUsbPermission(device)
@@ -238,23 +242,5 @@ class MainActivity : Activity() {
         usbManager.requestPermission(device, intent)
     }
 
-    private fun classify(device: UsbDevice, manufacturer: String, product: String): String {
-        val text = (manufacturer + " " + product).lowercase()
-        return when {
-            text.contains("samsung") || device.vendorId == 0x04E8 -> "Samsung-family hint"
-            text.contains("tecno") -> "TECNO name hint"
-            text.contains("itel") -> "itel name hint"
-            text.contains("infinix") -> "Infinix name hint"
-            text.contains("xiaomi") || text.contains("redmi") || device.vendorId == 0x2717 -> "Xiaomi/Redmi-family hint"
-            text.contains("oppo") || device.vendorId == 0x22D9 -> "OPPO-family hint"
-            text.contains("vivo") -> "vivo name hint"
-            text.contains("huawei") || device.vendorId == 0x12D1 -> "Huawei-family hint"
-            text.contains("google") || device.vendorId == 0x18D1 -> "Google/Android-family hint"
-            text.contains("motorola") -> "Motorola name hint"
-            text.contains("nokia") || text.contains("hmd") -> "Nokia/HMD name hint"
-            text.contains("bontel") -> "Bontel name hint"
-            text.contains("apple") || device.vendorId == 0x05AC -> "Apple USB-family hint"
-            else -> "Unknown / generic USB device"
-        } + " (not exact model verification)"
-    }
+
 }

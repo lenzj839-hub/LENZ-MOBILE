@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using LenzMobile.Android;
 
 namespace LenzMobile.Tests
@@ -29,6 +30,8 @@ namespace LenzMobile.Tests
             Run("Reset availability requires exact model identification", TestMissingIdentityAvailability);
             Run("Fastboot readiness requires a positively unlocked bootloader", TestFastbootReadiness);
             Run("Fastboot readiness never claims reset completion", TestFastbootReadyDoesNotClaimCompletion);
+            Run("APK installer rejects invalid device serial before any command", TestApkInstallerRejectsInvalidSerial);
+            Run("APK installer rejects non-APK files before any command", TestApkInstallerRejectsNonApk);
 
             Console.WriteLine();
             Console.WriteLine("RESULT: " + passed + " passed; " + failed + " failed.");
@@ -231,6 +234,39 @@ namespace LenzMobile.Tests
             var otherIdentity = Identity();
             var service = new ResetExecutionService(new VerifiedResetProcedureRegistry(new[] { Procedure() }));
             ExpectInvalid(() => service.Execute(identity, Authorization(otherIdentity)));
+        }
+
+        private static void TestApkInstallerRejectsInvalidSerial()
+        {
+            string adbPath = Path.GetTempFileName();
+            try
+            {
+                var installer = new AndroidAppInstaller(new AdbCommandRunner(adbPath));
+                bool rejected = false;
+                try { installer.InstallOrUpdate("-s;reboot", "missing.apk"); }
+                catch (ArgumentException) { rejected = true; }
+                Assert(rejected, "Invalid serial must be rejected before an ADB process is started.");
+            }
+            finally { File.Delete(adbPath); }
+        }
+
+        private static void TestApkInstallerRejectsNonApk()
+        {
+            string adbPath = Path.GetTempFileName();
+            string packagePath = Path.GetTempFileName();
+            try
+            {
+                var installer = new AndroidAppInstaller(new AdbCommandRunner(adbPath));
+                bool rejected = false;
+                try { installer.InstallOrUpdate("AUTHORIZED-DEVICE-01", packagePath); }
+                catch (InvalidOperationException) { rejected = true; }
+                Assert(rejected, "Non-APK files must be rejected before an ADB process is started.");
+            }
+            finally
+            {
+                File.Delete(adbPath);
+                File.Delete(packagePath);
+            }
         }
 
         private sealed class FakeProcedure : IVerifiedResetProcedure

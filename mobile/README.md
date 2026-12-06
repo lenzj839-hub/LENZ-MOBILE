@@ -44,3 +44,8 @@ This initial Android build does **not**:
 - claim a wipe succeeded based on USB detection.
 
 Only add a reset workflow after documenting the manufacturer-supported procedure, confirming owner authorization, and validating it on the exact supported model. Some devices will still require a computer or authorised service centre.
+
+
+## Planned software servicing
+
+The product roadmap includes installing Android APKs and installing official firmware/OS packages on supported devices. The current Android companion does not yet install apps onto connected phones and does not flash firmware. APK installation to a connected Android phone requires an authorised ADB host workflow or an explicit on-device package-installer flow; USB-OTG enumeration permission alone is not sufficient. Firmware requires a separately validated adapter for the exact model and variant. See [Software installation and firmware servicing](../docs/SOFTWARE_INSTALLATION.md).

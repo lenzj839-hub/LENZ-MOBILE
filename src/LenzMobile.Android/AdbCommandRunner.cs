@@ -68,7 +68,7 @@ namespace LenzMobile.Android
         {
             if (string.IsNullOrWhiteSpace(output)) return false;
             return System.Text.RegularExpressions.Regex.IsMatch(
-                output, @"(?im)^\\s*(?:error\\s*:|failed\\s*\\[|adb:\s*error:)",
+                output, @"(?im)^\s*(?:error\s*:|failed\s*\[|adb:\s*error:)",
                 System.Text.RegularExpressions.RegexOptions.CultureInvariant);
         }
     }

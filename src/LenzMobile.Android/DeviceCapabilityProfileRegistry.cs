@@ -25,9 +25,9 @@ namespace LenzMobile.Android
     }
 
     /// <summary>
-    /// Exact-match registry. It deliberately contains no guessed reset profiles.
-    /// Add a profile only after validating it against reliable manufacturer documentation
-    /// and real hardware. Unknown models must remain unsupported.
+    /// Default-deny exact-match registry. Profiles are accepted only when their
+    /// identity, platform, transport, method, and HTTPS documentation are complete.
+    /// Ambiguous duplicate manufacturer/model entries are rejected altogether.
     /// </summary>
     public sealed class DeviceCapabilityProfileRegistry
     {
@@ -35,12 +35,14 @@ namespace LenzMobile.Android
 
         public DeviceCapabilityProfileRegistry(IEnumerable<DeviceCapabilityProfile> verifiedProfiles)
         {
-            profiles = (verifiedProfiles ?? Enumerable.Empty<DeviceCapabilityProfile>())
-                .Where(p => p != null && p.IsVerified &&
-                    !string.IsNullOrWhiteSpace(p.Manufacturer) &&
-                    !string.IsNullOrWhiteSpace(p.Model) &&
-                    !string.IsNullOrWhiteSpace(p.ApprovedResetMethod) &&
-                    !string.IsNullOrWhiteSpace(p.ManufacturerDocumentation))
+            var candidates = (verifiedProfiles ?? Enumerable.Empty<DeviceCapabilityProfile>())
+                .Where(IsCompleteVerifiedProfile)
+                .ToList();
+
+            profiles = candidates
+                .GroupBy(p => Key(p.Manufacturer, p.Model), StringComparer.OrdinalIgnoreCase)
+                .Where(group => group.Count() == 1)
+                .Select(group => group.Single())
                 .ToList();
         }
 
@@ -62,6 +64,24 @@ namespace LenzMobile.Android
             if (!profile.LaptopOnlyResetSupported)
                 return "A verified profile exists, but a laptop-only reset is not supported for this model. Follow the documented owner-operated or authorized service procedure.";
             return "A verified model-specific laptop reset procedure is available. Review the manufacturer documentation and obtain owner confirmation before proceeding.";
+        }
+
+        private static bool IsCompleteVerifiedProfile(DeviceCapabilityProfile profile)
+        {
+            Uri documentation;
+            return profile != null && profile.IsVerified &&
+                !string.IsNullOrWhiteSpace(profile.Manufacturer) &&
+                !string.IsNullOrWhiteSpace(profile.Model) &&
+                profile.Platform != PhonePlatform.Unknown &&
+                !string.IsNullOrWhiteSpace(profile.RequiredUsbMode) &&
+                !string.IsNullOrWhiteSpace(profile.ApprovedResetMethod) &&
+                Uri.TryCreate(profile.ManufacturerDocumentation, UriKind.Absolute, out documentation) &&
+                documentation.Scheme == Uri.UriSchemeHttps;
+        }
+
+        private static string Key(string manufacturer, string model)
+        {
+            return manufacturer.Trim() + "|" + model.Trim();
         }
     }
 }

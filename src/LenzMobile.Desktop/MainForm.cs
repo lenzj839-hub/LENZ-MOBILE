@@ -26,6 +26,7 @@ namespace LenzMobile.Desktop
         private readonly Button recoveryButton = new Button();
         private readonly Button fastbootWipeButton = new Button();
         private readonly Button installApkButton = new Button();
+        private readonly Button verifyFirmwareButton = new Button();
         private readonly Button exportReportButton = new Button();
         private readonly ToolTip tips = new ToolTip();
         private IList<AndroidDevice> detected = new List<AndroidDevice>();
@@ -213,9 +214,9 @@ namespace LenzMobile.Desktop
             actionSection = CreateSection("⚡  ACTION CENTRE", out actionBody);
             actionSection.Dock = DockStyle.Fill;
             actionSection.Margin = new Padding(7, 0, 0, 0);
-            var actions = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 8, Padding = new Padding(12, 5, 12, 8), BackColor = panelColor };
+            var actions = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 9, Padding = new Padding(12, 5, 12, 8), BackColor = panelColor };
             actions.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-            for (int i = 0; i < 8; i++) actions.RowStyles.Add(new RowStyle(SizeType.Percent, 12.5F));
+            for (int i = 0; i < 9; i++) actions.RowStyles.Add(new RowStyle(SizeType.Percent, 11.1111F));
             scanButton.Text = "1   SCAN ADB DEVICES";
             scanButton.Click += async (s, e) => await ScanDevices();
             AddAction(actions, scanButton, cyan, 0);
@@ -246,6 +247,10 @@ namespace LenzMobile.Desktop
             installApkButton.Click += async (s, e) => await InstallApkToSelectedDevice();
             AddAction(actions, installApkButton, Color.FromArgb(44, 125, 92), 7);
             tips.SetToolTip(installApkButton, "Installs a selected APK only to the selected, already-authorized ADB device. Android package/signature checks remain enabled.");
+            verifyFirmwareButton.Text = "8   VERIFY FIRMWARE PACKAGE";
+            verifyFirmwareButton.Click += (s, e) => VerifyFirmwareForSelectedDevice();
+            AddAction(actions, verifyFirmwareButton, Color.FromArgb(110, 82, 158), 8);
+            tips.SetToolTip(verifyFirmwareButton, "Checks exact model text and SHA-256 against a checksum you obtained from the official manufacturer source. Does not flash firmware.");
             actionBody.Controls.Add(actions);
             row.Controls.Add(actionSection, 1, 0);
             return row;
@@ -519,6 +524,98 @@ namespace LenzMobile.Desktop
                 finally
                 {
                     UpdateSelection();
+                }
+            }
+        }
+
+        private void VerifyFirmwareForSelectedDevice()
+        {
+            if (devices.SelectedIndex < 0 || devices.SelectedIndex >= detected.Count)
+            {
+                SetStatus("Select a phone before checking a firmware package.");
+                return;
+            }
+            var selected = detected[devices.SelectedIndex];
+            if (string.IsNullOrWhiteSpace(selected.Model))
+            {
+                SetStatus("Exact device model is missing. Firmware verification is blocked.");
+                return;
+            }
+
+            using (var fileDialog = new OpenFileDialog
+            {
+                Title = "Select official firmware package",
+                Filter = "Firmware packages (*.*)|*.*",
+                CheckFileExists = true,
+                Multiselect = false
+            })
+            {
+                if (fileDialog.ShowDialog(this) != DialogResult.OK) return;
+                using (var prompt = new Form
+                {
+                    Text = "Firmware package verification",
+                    StartPosition = FormStartPosition.CenterParent,
+                    FormBorderStyle = FormBorderStyle.FixedDialog,
+                    MinimizeBox = false,
+                    MaximizeBox = false,
+                    ShowInTaskbar = false,
+                    ClientSize = new Size(570, 250),
+                    BackColor = panelColor,
+                    ForeColor = textColor,
+                    Font = new Font("Segoe UI", 9F)
+                })
+                {
+                    var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(12), ColumnCount = 2, RowCount = 4, BackColor = panelColor };
+                    layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 145));
+                    layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+                    layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
+                    layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
+                    layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
+                    layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+
+                    var model = new TextBox { Dock = DockStyle.Fill, Text = selected.Model, BackColor = Color.FromArgb(7, 11, 26), ForeColor = textColor };
+                    var checksum = new TextBox { Dock = DockStyle.Fill, BackColor = Color.FromArgb(7, 11, 26), ForeColor = textColor };
+                    var source = new TextBox { Dock = DockStyle.Fill, BackColor = Color.FromArgb(7, 11, 26), ForeColor = textColor };
+                    layout.Controls.Add(new Label { Text = "Firmware target model", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, ForeColor = textColor }, 0, 0);
+                    layout.Controls.Add(model, 1, 0);
+                    layout.Controls.Add(new Label { Text = "Official SHA-256", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, ForeColor = textColor }, 0, 1);
+                    layout.Controls.Add(checksum, 1, 1);
+                    layout.Controls.Add(new Label { Text = "Official HTTPS source", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, ForeColor = textColor }, 0, 2);
+                    layout.Controls.Add(source, 1, 2);
+                    var buttons = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.RightToLeft, BackColor = panelColor };
+                    var verify = new Button { Text = "VERIFY PACKAGE", DialogResult = DialogResult.OK, Width = 145, Height = 34 };
+                    var cancel = new Button { Text = "CANCEL", DialogResult = DialogResult.Cancel, Width = 95, Height = 34 };
+                    buttons.Controls.Add(verify);
+                    buttons.Controls.Add(cancel);
+                    layout.Controls.Add(buttons, 0, 3);
+                    layout.SetColumnSpan(buttons, 2);
+                    prompt.Controls.Add(layout);
+                    prompt.AcceptButton = verify;
+                    prompt.CancelButton = cancel;
+
+                    if (prompt.ShowDialog(this) != DialogResult.OK) return;
+                    try
+                    {
+                        var result = new FirmwarePackageVerifier().Verify(
+                            selected.Model, model.Text, fileDialog.FileName, checksum.Text, source.Text);
+                        AppendLog("FIRMWARE PACKAGE PREFLIGHT PASSED: " + Path.GetFileName(result.FilePath) +
+                            " | model " + result.Model + " | SHA-256 " + result.Sha256);
+                        AppendLog("Firmware source recorded: " + result.SourceUrl);
+                        AppendLog(result.Summary);
+                        SetStatus("Package checksum and model-text checks passed. Firmware flashing is not implemented.");
+                        MessageBox.Show(this,
+                            result.Summary + "\r\n\r\nFile: " + Path.GetFileName(result.FilePath) +
+                            "\r\nSHA-256: " + result.Sha256 +
+                            "\r\n\r\nNo firmware was installed. A trusted checksum does not prove that the package is signed, region-compatible, or safe to flash.",
+                            "Firmware package preflight", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
+                    catch (Exception ex)
+                    {
+                        AppendLog("FIRMWARE PACKAGE PREFLIGHT BLOCKED: " + ex.Message);
+                        SetStatus("Firmware package check failed: " + ex.Message);
+                        MessageBox.Show(this, ex.Message + "\r\nNo firmware was flashed.",
+                            "Firmware package rejected", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    }
                 }
             }
         }

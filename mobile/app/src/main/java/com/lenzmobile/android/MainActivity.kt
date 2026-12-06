@@ -9,6 +9,7 @@ import android.content.IntentFilter
 import android.hardware.usb.UsbDevice
 import android.hardware.usb.UsbManager
 import android.os.Bundle
+import android.os.Build
 import android.view.Gravity
 import android.view.View
 import android.widget.Button
@@ -93,7 +94,7 @@ class MainActivity : Activity() {
             addAction(UsbManager.ACTION_USB_DEVICE_ATTACHED)
             addAction(UsbManager.ACTION_USB_DEVICE_DETACHED)
         }
-        registerReceiver(usbReceiver, filter, RECEIVER_NOT_EXPORTED)
+        if (Build.VERSION.SDK_INT >= 33) {\n            registerReceiver(usbReceiver, filter, RECEIVER_NOT_EXPORTED)\n        } else {\n            @Suppress("DEPRECATION")\n            registerReceiver(usbReceiver, filter)\n        }
         showDevices(null)
     }
 

@@ -18,7 +18,7 @@ The list is a coverage target. It does **not** mean every model can currently be
 ### Supported safe routes to implement
 
 - **On the phone itself:** hand the selected APK to Android's official package installer. Android controls the user confirmation and per-source install permission.
-- **From a Windows service computer to a connected Android phone:** use ADB install or replace-install only when USB debugging is enabled and the phone has explicitly authorised that host computer. Show the exact device serial and package name, ask the owner to approve installation, and report the command result. Never treat MTP/file transfer permission as ADB authorization.
+- **From a Windows service computer to a connected Android phone (implemented):** the desktop Action Centre now has `INSTALL / UPDATE APK`. It selects one listed ADB device, requires that device to be in the authorized `device` state, asks the operator to confirm the exact serial/model and APK filename, then runs the standard `adb install -r` operation. Android's package/signature and compatibility checks remain in force. MTP/file-transfer permission is not ADB authorization. The operator must still verify that the app appears and opens on the phone.
 - **Multiple connected phones:** require the operator to select one exact serial; never broadcast installation to all devices.
 - **Feature phones / iPhone:** APK installation is not applicable. Use the manufacturer's official app store, signed package format, or supported management process where one exists.
 
@@ -55,8 +55,8 @@ Never use generic fastboot erase, random scatter/XML/EDL files, unknown bootrom 
 ## What the current build actually does
 
 - The Android companion currently scans USB devices and shares a USB fingerprint report. It does not yet install APKs onto a connected phone or flash firmware.
-- The Windows desktop currently has guarded ADB/Fastboot diagnostics and limited owner-authorized recovery/reset workflows. ADB authorization is required for ADB operations; the existing Fastboot wipe is limited to an already-unlocked bootloader and is not firmware flashing.
-- No model-specific firmware flashing adapters or universal APK-to-phone installer are currently registered.
+- The Windows desktop now includes a guarded APK install/update action for one selected, already-authorized ADB device. It uses the official ADB installer and reports success only when ADB returns its success response; the operator must verify the app on the phone.
+- No model-specific firmware flashing adapters are currently registered. Firmware package verification and exact-model flashing preflight remain the next engineering stage; the current build does not flash or reinstall Android.
 - USB brand hints are not exact model identification and do not prove installation or firmware support.
 
 ## Adapter registry acceptance criteria

@@ -16,6 +16,8 @@ namespace LenzMobile.Tests
         {
             Run("Bontel USB hint is detected but never marked reset-capable", TestBontelDetection);
             Run("Samsung brand hint is detected", TestSamsungDetection);
+            Run("Google VID alone is not misclassified as ADB", TestGoogleVidNotEnoughForAdb);
+            Run("Unisoc family hint is detected without enabling reset", TestUnisocDetection);
             Run("Unverified reset profile is rejected", TestUnverifiedProfileRejected);
             Run("Unknown model is not assessed as supported", TestUnknownModelBlocked);
             Run("Authorization rejects unverified identity", TestAuthorizationRejectsUnverifiedIdentity);
@@ -83,6 +85,21 @@ namespace LenzMobile.Tests
             var result = UsbDeviceClassifier.Classify("Samsung Android USB Device", "USB\\VID_04E8");
             Assert(result.Family == UsbDeviceFamily.AndroidVendorDevice, "Samsung brand hint was not detected.");
             Assert(!result.IsResetCapable, "Brand detection is not reset proof.");
+        }
+
+
+        private static void TestGoogleVidNotEnoughForAdb()
+        {
+            var result = UsbDeviceClassifier.Classify("USB Composite Device", "USB\\\\VID_18D1&PID_4EE8");
+            Assert(result.Family != UsbDeviceFamily.AndroidAdb, "VID_18D1 alone must not prove an ADB interface.");
+            Assert(!result.IsResetCapable, "A VID/PID hint must never enable reset.");
+        }
+
+        private static void TestUnisocDetection()
+        {
+            var result = UsbDeviceClassifier.Classify("Unisoc USB Device", "USB\\\\VID_1234&PID_5678");
+            Assert(result.Family == UsbDeviceFamily.UnisocOrSpreadtrum, "Unisoc family hint was not detected.");
+            Assert(!result.IsResetCapable, "Chipset-family detection must never enable reset.");
         }
 
         private static void TestUnverifiedProfileRejected()

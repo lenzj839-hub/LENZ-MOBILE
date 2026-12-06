@@ -25,6 +25,7 @@ namespace LenzMobile.Desktop
         private readonly Button resetButton = new Button();
         private readonly Button recoveryButton = new Button();
         private readonly Button fastbootWipeButton = new Button();
+        private readonly Button installApkButton = new Button();
         private readonly Button exportReportButton = new Button();
         private readonly ToolTip tips = new ToolTip();
         private IList<AndroidDevice> detected = new List<AndroidDevice>();
@@ -212,9 +213,9 @@ namespace LenzMobile.Desktop
             actionSection = CreateSection("⚡  ACTION CENTRE", out actionBody);
             actionSection.Dock = DockStyle.Fill;
             actionSection.Margin = new Padding(7, 0, 0, 0);
-            var actions = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 7, Padding = new Padding(12, 5, 12, 8), BackColor = panelColor };
+            var actions = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 8, Padding = new Padding(12, 5, 12, 8), BackColor = panelColor };
             actions.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-            for (int i = 0; i < 7; i++) actions.RowStyles.Add(new RowStyle(SizeType.Percent, 14.2857F));
+            for (int i = 0; i < 8; i++) actions.RowStyles.Add(new RowStyle(SizeType.Percent, 12.5F));
             scanButton.Text = "1   SCAN ADB DEVICES";
             scanButton.Click += async (s, e) => await ScanDevices();
             AddAction(actions, scanButton, cyan, 0);
@@ -241,6 +242,10 @@ namespace LenzMobile.Desktop
             fastbootWipeButton.Click += async (s, e) => await StartFastbootWipe();
             AddAction(actions, fastbootWipeButton, Color.FromArgb(170, 62, 45), 6);
             tips.SetToolTip(fastbootWipeButton, "Destructive: only proceeds when fastboot positively reports the bootloader is already unlocked and the owner confirms.");
+            installApkButton.Text = "7   INSTALL / UPDATE APK";
+            installApkButton.Click += async (s, e) => await InstallApkToSelectedDevice();
+            AddAction(actions, installApkButton, Color.FromArgb(44, 125, 92), 7);
+            tips.SetToolTip(installApkButton, "Installs a selected APK only to the selected, already-authorized ADB device. Android package/signature checks remain enabled.");
             actionBody.Controls.Add(actions);
             row.Controls.Add(actionSection, 1, 0);
             return row;
@@ -445,6 +450,77 @@ namespace LenzMobile.Desktop
                     "Fastboot inspection complete. Check the log for reset readiness; no wipe was sent.");
             }
             catch (Exception ex) { SetStatus("Fastboot scan failed: " + ex.Message); AppendLog(ex.ToString()); }
+        }
+
+        private async Task InstallApkToSelectedDevice()
+        {
+            if (devices.SelectedIndex < 0 || devices.SelectedIndex >= detected.Count)
+            {
+                SetStatus("Select one Android device before installing an APK.");
+                return;
+            }
+            if (!File.Exists(adbPath.Text))
+            {
+                SetStatus("Select a valid adb.exe from official Android platform-tools first.");
+                return;
+            }
+
+            var selected = detected[devices.SelectedIndex];
+            if (!selected.IsAuthorized)
+            {
+                SetStatus("APK installation requires an already-authorized ADB connection. No package was installed.");
+                MessageBox.Show(this,
+                    "This phone is not authorized for ADB installation. If you own it, unlock the phone and approve the USB debugging prompt for this computer. A locked phone or MTP-only connection cannot be treated as ADB authorization.",
+                    "ADB authorization required", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            using (var dialog = new OpenFileDialog
+            {
+                Title = "Choose the Android APK to install",
+                Filter = "Android application package (*.apk)|*.apk",
+                CheckFileExists = true,
+                Multiselect = false
+            })
+            {
+                if (dialog.ShowDialog(this) != DialogResult.OK) return;
+                string target = selected.Serial + " | " + Value(selected.Manufacturer) + " " + Value(selected.Model);
+                var answer = MessageBox.Show(this,
+                    "Install or update this application on exactly this selected phone?\r\n\r\nTARGET: " + target +
+                    "\r\nAPK: " + Path.GetFileName(dialog.FileName) +
+                    "\r\n\r\nAndroid will enforce package signing and compatibility checks. This action does not install firmware or bypass device protections.",
+                    "Confirm APK installation", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+                if (answer != DialogResult.Yes)
+                {
+                    AppendLog("APK installation cancelled. No package was sent.");
+                    return;
+                }
+
+                installApkButton.Enabled = false;
+                try
+                {
+                    SetStatus("Rechecking ADB authorization and installing selected APK...");
+                    string result = await Task.Run(() => new AndroidAppInstaller(
+                        new AdbCommandRunner(adbPath.Text)).InstallOrUpdate(selected.Serial, dialog.FileName));
+                    AppendLog("APK INSTALL/UPDATE CONFIRMED BY ADB: " + Path.GetFileName(dialog.FileName) +
+                        " | target " + target + " | " + result);
+                    SetStatus("ADB reported APK installation success. Check the phone and open the app to verify.");
+                    MessageBox.Show(this,
+                        "ADB reported that the APK was installed or updated. Confirm the app appears and opens correctly on the selected phone.",
+                        "APK installation result", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                catch (Exception ex)
+                {
+                    AppendLog("APK INSTALLATION STOPPED: " + ex.Message);
+                    SetStatus("APK installation failed or was not confirmed: " + ex.Message);
+                    MessageBox.Show(this, ex.Message + "\r\n\r\nNo successful installation is being reported.",
+                        "APK installation stopped", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+                finally
+                {
+                    UpdateSelection();
+                }
+            }
         }
 
         private async Task StartFastbootWipe()

@@ -11,6 +11,7 @@ namespace LenzMobile.Android
         AndroidFastboot,
         AndroidMtp,
         MediaTekPreloader,
+        UnisocOrSpreadtrum,
         QualcommEmergencyDownload,
         BontelFeaturePhone,
         NokiaOrHmd,
@@ -46,7 +47,7 @@ namespace LenzMobile.Android
             if (ContainsAny(value, "apple mobile device", "vid_05ac"))
                 return Result(UsbDeviceFamily.AppleMobile, "Apple USB interface detected; use Apple-supported restore workflows only.", false);
 
-            if (ContainsAny(value, "android composite adb", "android adb", "vid_18d1&pid_"))
+            if (ContainsAny(value, "android composite adb", "android adb", "google adb interface"))
                 return Result(UsbDeviceFamily.AndroidAdb, "Possible Android ADB interface. ADB authorization is still required.", false);
 
             if (ContainsAny(value, "fastboot", "bootloader", "android bootloader"))
@@ -57,6 +58,9 @@ namespace LenzMobile.Android
 
             if (ContainsAny(value, "mediatek preloader", "mtk usb port", "vid_0e8d"))
                 return Result(UsbDeviceFamily.MediaTekPreloader, "Possible MediaTek service/preloader interface. Requires exact model identification and approved service procedure.", false);
+
+            if (ContainsAny(value, "unisoc", "spreadtrum", "spd usb", "sprd"))
+                return Result(UsbDeviceFamily.UnisocOrSpreadtrum, "Possible Unisoc/Spreadtrum USB interface. Exact model and approved procedure are still required.", false);
 
             if (ContainsAny(value, "qualcomm hs-usb qdloader", "9008", "vid_05c6"))
                 return Result(UsbDeviceFamily.QualcommEmergencyDownload, "Possible Qualcomm emergency-download interface. Do not flash or erase without an exact, verified manufacturer procedure.", false);

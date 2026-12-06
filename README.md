@@ -69,3 +69,8 @@ Capture a privacy-conscious local USB inventory report from the Windows desktop 
 ## Verified reset execution gate
 
 Actual reset adapters are selected only by exact verified model and USB mode, require explicit laptop-side owner confirmation, and must verify the result. See [reset execution gate](docs/RESET_EXECUTION_GATE.md). No generic erase command is sent to unknown devices.
+
+
+## Software installation and firmware servicing
+
+The software-installation scope covers Android APK installation and official operating-system firmware servicing, with a broad device-coverage catalogue for smartphones and feature phones. These operations require separate, exact-model workflows; brand detection alone is not support. The current build does not yet install APKs onto connected phones or flash firmware. See [Software installation and firmware servicing](docs/SOFTWARE_INSTALLATION.md) for the workflow, validation gates, supported-device strategy, and current limitations.

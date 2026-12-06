@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Security.Cryptography;
+using System.Text;
 using LenzMobile.Android;
 
 namespace LenzMobile.Tests
@@ -32,6 +34,8 @@ namespace LenzMobile.Tests
             Run("Fastboot readiness never claims reset completion", TestFastbootReadyDoesNotClaimCompletion);
             Run("APK installer rejects invalid device serial before any command", TestApkInstallerRejectsInvalidSerial);
             Run("APK installer rejects non-APK files before any command", TestApkInstallerRejectsNonApk);
+            Run("Firmware preflight verifies exact model and SHA-256", TestFirmwarePackageVerification);
+            Run("Firmware preflight rejects a mismatched model", TestFirmwareModelMismatch);
 
             Console.WriteLine();
             Console.WriteLine("RESULT: " + passed + " passed; " + failed + " failed.");
@@ -267,6 +271,47 @@ namespace LenzMobile.Tests
                 File.Delete(adbPath);
                 File.Delete(packagePath);
             }
+        }
+
+        private static void TestFirmwarePackageVerification()
+        {
+            string path = Path.GetTempFileName();
+            try
+            {
+                File.WriteAllText(path, "test firmware payload", Encoding.UTF8);
+                string hash;
+                using (var sha = SHA256.Create())
+                    hash = BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(path))).Replace("-", "").ToLowerInvariant();
+
+                var result = new FirmwarePackageVerifier().Verify(
+                    "SM-A125F", "SM-A125F", path, hash, "https://firmware.example.com/official-package");
+                Assert(result.ChecksumMatched, "Expected checksum match.");
+                Assert(result.Model == "SM-A125F", "Expected exact target model.");
+                Assert(result.Summary.Contains("not proof of manufacturer signature"), "Must disclose limits of checksum verification.");
+            }
+            finally { File.Delete(path); }
+        }
+
+        private static void TestFirmwareModelMismatch()
+        {
+            string path = Path.GetTempFileName();
+            try
+            {
+                File.WriteAllText(path, "payload", Encoding.UTF8);
+                string hash;
+                using (var sha = SHA256.Create())
+                    hash = BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(path))).Replace("-", "").ToLowerInvariant();
+
+                bool rejected = false;
+                try
+                {
+                    new FirmwarePackageVerifier().Verify(
+                        "SM-A125F", "SM-A127F", path, hash, "https://firmware.example.com/official-package");
+                }
+                catch (InvalidOperationException) { rejected = true; }
+                Assert(rejected, "A different model must be blocked before any flash operation.");
+            }
+            finally { File.Delete(path); }
         }
 
         private sealed class FakeProcedure : IVerifiedResetProcedure

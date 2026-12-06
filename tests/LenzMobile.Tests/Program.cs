@@ -37,6 +37,7 @@ namespace LenzMobile.Tests
             Run("Fastboot readiness requires a positively unlocked bootloader", TestFastbootReadiness);
             Run("Fastboot readiness never claims reset completion", TestFastbootReadyDoesNotClaimCompletion);
             Run("Fastboot explicit FAILED output is never treated as success", TestFastbootFailureOutput);
+            Run("ADB explicit error output is never treated as success", TestAdbFailureOutput);
             Run("APK installer rejects invalid device serial before any command", TestApkInstallerRejectsInvalidSerial);
             Run("APK installer rejects non-APK files before any command", TestApkInstallerRejectsNonApk);
             Run("Firmware preflight verifies exact model and SHA-256", TestFirmwarePackageVerification);
@@ -291,6 +292,16 @@ namespace LenzMobile.Tests
                 "Explicit Fastboot error output must be detected.");
             Assert(!FastbootFactoryResetService.HasExplicitFailureResponse("Erasing 'userdata' OKAY"),
                 "Successful Fastboot output must not be classified as failure.");
+        }
+
+        private static void TestAdbFailureOutput()
+        {
+            Assert(AdbCommandRunner.HasExplicitFailureResponse("error: device unauthorized"),
+                "ADB authorization errors must be detected.");
+            Assert(AdbCommandRunner.HasExplicitFailureResponse("adb: error: device not found"),
+                "ADB device errors must be detected.");
+            Assert(!AdbCommandRunner.HasExplicitFailureResponse("rebooting into recovery"),
+                "Normal ADB status output must not be classified as failure.");
         }
 
         private static void TestDifferentIdentityBlocked()

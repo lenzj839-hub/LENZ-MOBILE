@@ -47,7 +47,7 @@ internal object UsbDeviceIdentity {
 
         // Only surface an exact-looking retail model when it is literally present
         // in the device-supplied product descriptor. It remains unverified.
-        val itelModel = Regex("""\\bitel\\s+[a-z0-9][a-z0-9._ -]*""", RegexOption.IGNORE_CASE)
+        val itelModel = Regex("""\bitel\s+[a-z0-9][a-z0-9._ -]*""", RegexOption.IGNORE_CASE)
             .find(product)?.value?.trim()
         val modelHint = itelModel ?: product.takeIf { it.isNotBlank() }
 
@@ -62,17 +62,17 @@ internal object UsbDeviceIdentity {
         val descriptor = buildString {
             append("Device class: $deviceClass (0x")
             append(device.deviceClass.toString(16).padStart(2, '0'))
-            append(")\\n")
+            append(")\n")
             append("Device subclass/protocol: ")
             append(device.deviceSubclass)
             append("/")
             append(device.deviceProtocol)
-            append("\\n")
+            append("\n")
             append("USB release descriptor: ")
             append(device.version.ifBlank { "not supplied" })
         }
 
-        val interfaces = (0 until device.interfaceCount).joinToString("\\n") { index ->
+        val interfaces = (0 until device.interfaceCount).joinToString("\n") { index ->
             val usbInterface = device.getInterface(index)
             buildString {
                 append("Interface ")
@@ -89,7 +89,7 @@ internal object UsbDeviceIdentity {
                 append(usbInterface.endpointCount)
                 for (endpointIndex in 0 until usbInterface.endpointCount) {
                     val endpoint = usbInterface.getEndpoint(endpointIndex)
-                    append("\\n  - ")
+                    append("\n  - ")
                     append(if (endpoint.direction == UsbConstants.USB_DIR_IN) "IN" else "OUT")
                     append(" ")
                     append(describeTransfer(endpoint.type))

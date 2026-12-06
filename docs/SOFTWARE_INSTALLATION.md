@@ -36,7 +36,7 @@ Do not silently downgrade, replace a different signer, grant runtime permissions
 
 ## Firmware / operating-system installation workflow
 
-Firmware is model- and variant-specific. LENZ-MOBILE must use only official manufacturer firmware or a demonstrably authorised service package, with its source, exact model/region compatibility, version and cryptographic checksum recorded.
+Firmware is model- and variant-specific. The desktop now has a non-destructive `VERIFY FIRMWARE PACKAGE` preflight: it checks exact model text, requires an HTTPS source reference, and calculates the selected file's SHA-256 against the checksum supplied by the operator. A matching hash proves only that the local file matches that supplied checksum; it does not authenticate the website, verify the manufacturer's signature, prove region compatibility, or make the package safe to flash. Use only an official manufacturer source.
 
 Before enabling a firmware operation:
 
@@ -55,8 +55,9 @@ Never use generic fastboot erase, random scatter/XML/EDL files, unknown bootrom 
 ## What the current build actually does
 
 - The Android companion currently scans USB devices and shares a USB fingerprint report. It does not yet install APKs onto a connected phone or flash firmware.
-- The Windows desktop now includes a guarded APK install/update action for one selected, already-authorized ADB device. It uses the official ADB installer and reports success only when ADB returns its success response; the operator must verify the app on the phone.
-- No model-specific firmware flashing adapters are currently registered. Firmware package verification and exact-model flashing preflight remain the next engineering stage; the current build does not flash or reinstall Android.
+- The Windows desktop includes a guarded APK install/update action for one selected, already-authorized ADB device. It uses the official ADB installer and reports success only when ADB returns its success response; the operator must verify the app on the phone.
+- The Windows desktop includes a non-destructive firmware package preflight that checks exact model text and a supplied SHA-256 checksum. It does not verify manufacturer signatures or flash firmware.
+- No model-specific firmware flashing adapters are currently registered. The current build does not flash or reinstall Android.
 - USB brand hints are not exact model identification and do not prove installation or firmware support.
 
 ## Adapter registry acceptance criteria

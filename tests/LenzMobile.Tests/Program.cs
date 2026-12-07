@@ -26,6 +26,7 @@ namespace LenzMobile.Tests
             Run("Authorization rejects missing owner consent", TestAuthorizationRejectsMissingConsent);
             Run("Authorization rejects wrong confirmation phrase", TestAuthorizationRejectsWrongPhrase);
             Run("Registry requires exact model and USB mode", TestRegistryExactMatch);
+            Run("Reset adapter registry rejects HTTP, missing transport, and duplicate adapters", TestUnsafeResetAdaptersRejected);
             Run("Execution refuses missing model adapter without running commands", TestMissingAdapterBlocked);
             Run("Execution calls exact registered adapter and verifies result", TestVerifiedAdapterExecution);
             Run("Execution rejects authorization for a different identity object", TestDifferentIdentityBlocked);
@@ -185,6 +186,24 @@ namespace LenzMobile.Tests
             Assert(registry.Find(Identity()) != null, "Exact model/mode should match.");
             Assert(registry.Find(Identity("SM-A127F")) == null, "Different model must not match.");
             Assert(registry.Find(Identity("SM-A125F", "MTP")) == null, "Different USB mode must not match.");
+        }
+
+        private static void TestUnsafeResetAdaptersRejected()
+        {
+            var insecureDocs = Procedure();
+            insecureDocs.DocumentationUri = "http://example.com/test";
+            var missingMode = Procedure();
+            missingMode.RequiredUsbMode = " ";
+            var duplicateA = Procedure();
+            var duplicateB = Procedure();
+            duplicateB.ProcedureId = "SECOND-AMBIGUOUS-ADAPTER";
+
+            var registry = new VerifiedResetProcedureRegistry(new[] {
+                insecureDocs, missingMode, duplicateA, duplicateB
+            });
+
+            Assert(registry.Find(Identity()) == null,
+                "HTTP documentation, missing USB mode, or ambiguous duplicate adapters must not be executable.");
         }
 
         private static void TestMissingAdapterBlocked()

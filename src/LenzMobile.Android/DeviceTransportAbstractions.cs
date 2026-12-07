@@ -89,10 +89,36 @@ namespace LenzMobile.Android
         private readonly IList<IVerifiedResetProcedure> procedures;
         public VerifiedResetProcedureRegistry(IEnumerable<IVerifiedResetProcedure> verifiedProcedures)
         {
-            procedures = (verifiedProcedures ?? Enumerable.Empty<IVerifiedResetProcedure>()).Where(p => p != null &&
-                !string.IsNullOrWhiteSpace(p.Manufacturer) && !string.IsNullOrWhiteSpace(p.Model) &&
-                !string.IsNullOrWhiteSpace(p.ProcedureId) && Uri.IsWellFormedUriString(p.DocumentationUri, UriKind.Absolute) &&
-                !string.IsNullOrWhiteSpace(p.ValidationRecord)).ToList();
+            // Fail closed: only procedures with an HTTPS source, a recorded physical
+            // validation entry, and an explicit transport mode can be registered.
+            // Duplicate manufacturer/model/mode adapters are rejected as ambiguous.
+            var candidates = (verifiedProcedures ?? Enumerable.Empty<IVerifiedResetProcedure>())
+                .Where(IsCompleteVerifiedProcedure)
+                .ToList();
+
+            procedures = candidates
+                .GroupBy(p => Key(p.Manufacturer, p.Model, p.RequiredUsbMode), StringComparer.OrdinalIgnoreCase)
+                .Where(group => group.Count() == 1)
+                .Select(group => group.Single())
+                .ToList();
+        }
+
+        private static bool IsCompleteVerifiedProcedure(IVerifiedResetProcedure procedure)
+        {
+            Uri documentation;
+            return procedure != null &&
+                !string.IsNullOrWhiteSpace(procedure.Manufacturer) &&
+                !string.IsNullOrWhiteSpace(procedure.Model) &&
+                !string.IsNullOrWhiteSpace(procedure.ProcedureId) &&
+                !string.IsNullOrWhiteSpace(procedure.RequiredUsbMode) &&
+                !string.IsNullOrWhiteSpace(procedure.ValidationRecord) &&
+                Uri.TryCreate(procedure.DocumentationUri, UriKind.Absolute, out documentation) &&
+                documentation.Scheme == Uri.UriSchemeHttps;
+        }
+
+        private static string Key(string manufacturer, string model, string usbMode)
+        {
+            return manufacturer.Trim() + "|" + model.Trim() + "|" + usbMode.Trim();
         }
         public IVerifiedResetProcedure Find(DeviceIdentity identity)
         {
